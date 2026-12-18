@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Build index.html from report.md (a Markdown export of the Claude Doc).
+
+Usage: python3 build.py <site-dir>
+Needs: pip install markdown
+Drops the doc's byline and any "open questions" section, which are notes
+for the owner rather than for public readers.
+"""
+import html
+import re
+import sys
+from pathlib import Path
+
+import markdown
+
+CSS = """
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2a2a;--muted:#5d6b6b;--line:#e2ddd2;--accent:#1f6f6b;--chip:#e8f1ef}
+@media (prefers-color-scheme:dark){:root{--bg:#121716;--card:#1a2120;--ink:#e6ecea;--muted:#9aa8a6;--line:#2b3533;--accent:#6cc3bd;--chip:#21302e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{background:var(--accent);color:#fff;padding:2.2rem 1.2rem 1.6rem}
+header .wrap{max-width:1200px;margin:0 auto}
+header h1{margin:0 0 .3rem;font-size:1.9rem;line-height:1.2}
+header p{margin:0;opacity:.9}
+main{max-width:1200px;margin:0 auto;padding:1.2rem}
+h2{margin:2.2rem 0 .6rem;padding-bottom:.3rem;border-bottom:2px solid var(--line);font-size:1.35rem}
+h3{margin:1.6rem 0 .5rem;font-size:1.1rem}
+a{color:var(--accent)}
+.table-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;vertical-align:top;padding:.6rem .7rem;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--chip);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;min-width:11rem}
+footer{max-width:1200px;margin:2rem auto;padding:1rem 1.2rem;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+@media (max-width:700px){header h1{font-size:1.5rem}th,td{padding:.5rem}}
+"""
+
+PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<style>{css}</style>
+</head>
+<body>
+<header><div class="wrap"><h1>{title}</h1><p>Updated {updated}</p></div></header>
+<main>
+{body}
+</main>
+<footer>Compiled from public fly shop, guide, charter and social media reports. Map pins are approximate public access points, not exact holes. Check CDFW regulations and closures before you go.</footer>
+</body>
+</html>
+"""
+
+
+def build(site: Path) -> None:
+    md = (site / "report.md").read_text(encoding="utf-8")
+    lines = md.splitlines()
+    title = lines[0].lstrip("# ").strip()
+    # Second non-empty line is "Dec 18, 2026 · @Name": keep only the date.
+    rest = lines[1:]
+    updated = ""
+    for i, line in enumerate(rest):
+        if line.strip():
+            updated = line.split("·")[0].strip()
+            rest = rest[i + 1:]
+            break
+    text = "\n".join(rest)
+    # Drop owner-only sections ("Open questions", "Guesses and open questions" keeps
+    # its notes but loses the "Questions for you" checklist).
+    text = re.sub(r"\n## Open questions\n.*?(?=\n## |\Z)", "\n", text, flags=re.S)
+    text = re.sub(r"\nQuestions for you:\n(?:\s*[-*] .*\n?)+", "\n", text)
+    text = text.replace("## Guesses and open questions", "## Notes on the pins")
+    body = markdown.markdown(text, extensions=["tables", "sane_lists"])
+    body = body.replace("<table>", '<div class="table-wrap"><table>').replace("</table>", "</table></div>")
+    body = re.sub(r'<a href="(https?://[^"]+)"', r'<a href="\1" target="_blank" rel="noopener"', body)
+    desc = re.sub(r"<[^>]+>", "", body.split("</p>")[0])[:200].strip()
+    out = PAGE.format(title=html.escape(title), desc=html.escape(desc, quote=True),
+                      css=CSS, updated=html.escape(updated), body=body)
+    (site / "index.html").write_text(out, encoding="utf-8")
+    print(f"built {site / 'index.html'}")
+
+
+if __name__ == "__main__":
+    build(Path(sys.argv[1] if len(sys.argv) > 1 else "."))
