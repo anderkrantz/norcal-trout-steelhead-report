@@ -38,6 +38,26 @@ th,td{text-align:left;vertical-align:top;padding:.6rem .7rem;border-bottom:1px s
 th{position:sticky;top:0;background:var(--chip);font-weight:600;white-space:nowrap}
 tr:last-child td{border-bottom:0}
 td:first-child{font-weight:600;min-width:11rem}
+.viewbar{position:sticky;top:0;z-index:1000;background:var(--bg);border-bottom:1px solid var(--line)}
+.viewbar .wrap{max-width:1200px;margin:0 auto;padding:.7rem 1.2rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{font:inherit;font-weight:600;font-size:.92rem;border:0;background:transparent;color:var(--muted);padding:.42rem 1.1rem;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.viewbar .count{color:var(--muted);font-size:.88rem}
+#mapview{max-width:1200px;margin:0 auto;padding:1rem 1.2rem}
+#map{height:min(72vh,720px);border-radius:12px;border:1px solid var(--line)}
+.legend{display:flex;gap:1.2rem;flex-wrap:wrap;margin:.8rem 0 0;color:var(--muted);font-size:.88rem}
+.legend span::before{content:"";display:inline-block;width:.8rem;height:.8rem;border-radius:50%;margin-right:.4rem;vertical-align:-1px;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.maphint{color:var(--muted);font-size:.85rem;margin:.5rem 0 0}
+.leaflet-tooltip.fish-tip,.leaflet-popup-content{max-width:340px;white-space:normal;font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1d2a2a}
+.fish-tip{width:320px}
+.tip-entry+.tip-entry{border-top:1px solid #ddd;margin-top:.5rem;padding-top:.5rem}
+.tip-entry h4{margin:0 0 .25rem;font-size:14px}
+.tip-entry .grp{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fff;border-radius:4px;padding:1px 6px;margin-bottom:.3rem}
+.tip-entry dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.1rem .5rem}
+.tip-entry dt{font-weight:600;color:#5d6b6b}
+.tip-entry dd{margin:0}
+[hidden]{display:none!important}
 footer{max-width:1200px;margin:2rem auto;padding:1rem 1.2rem;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
 @media (max-width:700px){header h1{font-size:1.5rem}th,td{padding:.5rem}}
 """
@@ -49,14 +69,23 @@ PAGE = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>{css}</style>
 </head>
 <body>
 <header style="--hero:url('{hero}')"><div class="credit">{credit}</div><div class="wrap"><span class="kicker">{kicker}</span><h1>{title}</h1><p class="tagline">{tagline}</p><div class="meta">Updated {updated}</div></div></header>
-<main>
+<nav class="viewbar" aria-label="View"><div class="wrap"><div class="seg" role="group"><button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="map" aria-pressed="false">Map</button></div><span class="count">{count} spots on the map</span></div></nav>
+<section id="mapview" hidden><div id="map" role="region" aria-label="Map of report locations"></div><div class="legend">{legend}</div><p class="maphint">Hover over a pin (or tap it on a phone) to see the report. Pins are approximate public access points unless the report pins an exact spot.</p></section>
+<main id="listview">
 {body}
 </main>
 <footer>Header image: {credit}. Compiled from public fly shop, guide, charter and social media reports. Map pins are approximate public access points, not exact holes. Check CDFW regulations and closures before you go.</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const SPOTS = {spots};
+const GROUPS = {groups};
+{js}
+</script>
 </body>
 </html>
 """
@@ -89,6 +118,99 @@ def drop_hidden_columns(text: str) -> str:
     return "\n".join(out)
 
 
+COLORS = ["#1f6f6b", "#e07a1f", "#7b4fd1", "#c2384f"]
+TITLE_KEYS = ("location", "exact spot", "spot")
+SKIP_KEYS = ("map",)
+LL = re.compile(r"\(https://maps\.apple\.com/\?[^)]*?ll=(-?[0-9.]+),(-?[0-9.]+)[^)]*\)")
+
+
+def plain(cell: str) -> str:
+    cell = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", cell)
+    return cell.replace("\\", "").replace("**", "").strip()
+
+
+def collect_spots(text: str):
+    """Find every table row with an Apple Maps link and return map points."""
+    spots, groups, heading = [], [], ""
+    lines = text.split("\n")
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith("#"):
+            heading = line.lstrip("#").strip()
+        if line.lstrip().startswith("|") and i + 1 < len(lines) and re.match(r"^\s*\|[\s:|-]+\|\s*$", lines[i + 1]):
+            header = [plain(h) for h in split_row(line)]
+            i += 2
+            while i < len(lines) and lines[i].lstrip().startswith("|"):
+                cells = split_row(lines[i])
+                m = next((LL.search(c) for c in cells if LL.search(c)), None)
+                if m:
+                    if heading not in groups:
+                        groups.append(heading)
+                    fields = []
+                    title = ""
+                    for h, c in zip(header, cells):
+                        key = h.lower()
+                        if key in SKIP_KEYS or HIDDEN_COLUMNS.search(h):
+                            continue
+                        if not title and key in TITLE_KEYS:
+                            title = plain(c)
+                            continue
+                        fields.append([h, plain(c)])
+                    url = re.search(r"\((https://maps\.apple\.com/[^)]*)\)", next(c for c in cells if LL.search(c))).group(1)
+                    spots.append({"lat": float(m.group(1)), "lng": float(m.group(2)), "title": title or plain(cells[0]),
+                                  "group": groups.index(heading), "fields": fields, "url": url})
+                i += 1
+            continue
+        i += 1
+    return spots, groups
+
+
+JS = r"""
+(function(){
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const COLORS = %s;
+  let map;
+  const cut = (t, n) => t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t;
+  function entry(s, full){
+    const c = COLORS[s.group %% COLORS.length];
+    return '<div class="tip-entry"><span class="grp" style="background:'+c+'">'+esc(GROUPS[s.group])+'</span><h4>'+esc(s.title)+'</h4><dl>'+
+      s.fields.map(f => '<dt>'+esc(f[0])+'</dt><dd>'+esc(full ? f[1] : cut(f[1], 170))+'</dd>').join('')+'</dl></div>';
+  }
+  function initMap(){
+    if (map) { map.invalidateSize(); return; }
+    map = L.map('map', {scrollWheelZoom: true});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+    const byPos = new Map();
+    SPOTS.forEach(s => { const k = s.lat.toFixed(4)+','+s.lng.toFixed(4); if(!byPos.has(k)) byPos.set(k, []); byPos.get(k).push(s); });
+    const bounds = [];
+    byPos.forEach(list => {
+      const s = list[0];
+      const m = L.circleMarker([s.lat, s.lng], {radius: list.length > 1 ? 10 : 8, color: '#fff', weight: 2,
+        fillColor: COLORS[s.group %% COLORS.length], fillOpacity: .95}).addTo(map);
+      const html = list.map(e => entry(e, false)).join('');
+      const fullHtml = list.map(e => entry(e, true)).join('');
+      m.bindTooltip(html + '<p style="margin:.4rem 0 0;color:#5d6b6b">Click the pin for full details.</p>', {className: 'fish-tip', direction: 'auto', sticky: false, opacity: 1});
+      m.bindPopup(fullHtml + '<p style="margin:.5rem 0 0"><a href="'+esc(s.url)+'" target="_blank" rel="noopener">Open in Apple Maps</a></p>', {maxWidth: 340, maxHeight: 420});
+      m.on('click', () => m.closeTooltip());
+      bounds.push([s.lat, s.lng]);
+    });
+    map.fitBounds(bounds, {padding: [60, 60]});
+  }
+  function show(view){
+    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+    document.getElementById('listview').hidden = view !== 'list';
+    document.getElementById('mapview').hidden = view !== 'map';
+    if (view === 'map') initMap();
+    history.replaceState(null, '', view === 'map' ? '#map' : location.pathname + location.search);
+  }
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+  if (location.hash === '#map') show('map');
+})();
+""" % json.dumps(COLORS)
+
+
 def build(site: Path) -> None:
     md = (site / "report.md").read_text(encoding="utf-8")
     lines = md.splitlines()
@@ -107,6 +229,8 @@ def build(site: Path) -> None:
     text = re.sub(r"\n## Open questions\n.*?(?=\n## |\Z)", "\n", text, flags=re.S)
     text = re.sub(r"\nQuestions for you:\n(?:\s*[-*] .*\n?)+", "\n", text)
     text = text.replace("## Guesses and open questions", "## Notes on the pins")
+    spots, groups = collect_spots(text)
+    groups = ["Shop and guide reports" if g.lower() == "running list" else g for g in groups]
     text = drop_hidden_columns(text)
     body = markdown.markdown(text, extensions=["tables", "sane_lists"])
     body = body.replace("<table>", '<div class="table-wrap"><table>').replace("</table>", "</table></div>")
@@ -116,7 +240,9 @@ def build(site: Path) -> None:
     out = PAGE.format(title=html.escape(cfg.get("title", title)), desc=html.escape(desc, quote=True),
                       css=CSS, updated=html.escape(updated), body=body, hero=cfg["hero"],
                       kicker=html.escape(cfg["kicker"]), tagline=html.escape(cfg["tagline"]),
-                      credit=cfg["credit_html"])
+                      credit=cfg["credit_html"], count=len(spots),
+                      legend="".join(f'<span style="--c:{COLORS[k % len(COLORS)]}">{html.escape(g)}</span>' for k, g in enumerate(groups)),
+                      spots=json.dumps(spots).replace("</", "<\\/"), groups=json.dumps(groups).replace("</", "<\\/"), js=JS)
     (site / "index.html").write_text(out, encoding="utf-8")
     print(f"built {site / 'index.html'}")
 
