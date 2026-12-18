@@ -304,8 +304,35 @@ const GROUPS = ["Shop and guide reports", "From Instagram, TikTok and YouTube"];
   function initMap(){
     if (map) { map.invalidateSize(); return; }
     map = L.map('map', {scrollWheelZoom: true});
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+    // Several basemaps from different providers, so one blocked or failing
+    // tile server never leaves the map blank.
+    const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+    const bases = [
+      ['Streets', L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+        {maxZoom: 19, subdomains: 'abcd', attribution: OSM + ' &copy; <a href="https://carto.com/attributions">CARTO</a>'})],
+      ['Satellite', L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'})],
+      ['Topo', L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+        {maxZoom: 19, attribution: 'Tiles &copy; Esri'})],
+      ['OpenStreetMap', L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin', attribution: OSM})]
+    ];
+    let current = 0;
+    const loads = bases.map(() => 0), errors = bases.map(() => 0);
+    bases.forEach(([name, layer], k) => {
+      layer.on('tileload', () => { loads[k]++; });
+      layer.on('tileerror', () => {
+        errors[k]++;
+        // Switch to the next provider if this one keeps failing and has loaded nothing.
+        if (k !== current || loads[k] > 0 || errors[k] < 3 || current >= bases.length - 1) return;
+        current = k + 1;
+        map.removeLayer(layer);
+        bases[current][1].addTo(map);
+      });
+    });
+    bases[0][1].addTo(map);
+    map.on('baselayerchange', e => { current = bases.findIndex(b => b[1] === e.layer); });
+    L.control.layers(Object.fromEntries(bases), null, {position: 'topright'}).addTo(map);
     const byPos = new Map();
     SPOTS.forEach(s => { const k = s.lat.toFixed(4)+','+s.lng.toFixed(4); if(!byPos.has(k)) byPos.set(k, []); byPos.get(k).push(s); });
     const bounds = [];
