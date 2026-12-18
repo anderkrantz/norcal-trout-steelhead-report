@@ -62,6 +62,33 @@ PAGE = """<!DOCTYPE html>
 """
 
 
+HIDDEN_COLUMNS = re.compile(r"clue", re.I)
+
+
+def split_row(line: str) -> list:
+    # Split a Markdown table row on pipes that are not escaped.
+    cells = re.split(r"(?<!\\)\|", line.strip())
+    return cells[1:-1]
+
+
+def drop_hidden_columns(text: str) -> str:
+    """Remove table columns whose header names the clues used for a pin."""
+    out, lines, i = [], text.split("\n"), 0
+    while i < len(lines):
+        line = lines[i]
+        if line.lstrip().startswith("|") and i + 1 < len(lines) and re.match(r"^\s*\|[\s:|-]+\|\s*$", lines[i + 1]):
+            header = split_row(line)
+            keep = [k for k, h in enumerate(header) if not HIDDEN_COLUMNS.search(h)]
+            while i < len(lines) and lines[i].lstrip().startswith("|"):
+                cells = split_row(lines[i])
+                out.append("|" + "|".join(cells[k] for k in keep if k < len(cells)) + "|")
+                i += 1
+            continue
+        out.append(line)
+        i += 1
+    return "\n".join(out)
+
+
 def build(site: Path) -> None:
     md = (site / "report.md").read_text(encoding="utf-8")
     lines = md.splitlines()
@@ -80,6 +107,7 @@ def build(site: Path) -> None:
     text = re.sub(r"\n## Open questions\n.*?(?=\n## |\Z)", "\n", text, flags=re.S)
     text = re.sub(r"\nQuestions for you:\n(?:\s*[-*] .*\n?)+", "\n", text)
     text = text.replace("## Guesses and open questions", "## Notes on the pins")
+    text = drop_hidden_columns(text)
     body = markdown.markdown(text, extensions=["tables", "sane_lists"])
     body = body.replace("<table>", '<div class="table-wrap"><table>').replace("</table>", "</table></div>")
     body = re.sub(r'<a href="(https?://[^"]+)"', r'<a href="\1" target="_blank" rel="noopener"', body)
