@@ -38,7 +38,7 @@ th,td{text-align:left;vertical-align:top;padding:.6rem .7rem;border-bottom:1px s
 th{position:sticky;top:0;background:var(--chip);font-weight:600;white-space:nowrap}
 tr:last-child td{border-bottom:0}
 td:first-child{font-weight:600;min-width:11rem}
-.viewbar{position:sticky;top:0;z-index:1000;background:var(--bg);border-bottom:1px solid var(--line)}
+.viewbar{position:sticky;top:0;z-index:1100;background:var(--bg);border-bottom:1px solid var(--line)}
 .viewbar .wrap{max-width:1200px;margin:0 auto;padding:.7rem 1.2rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
 .seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
 .seg button{font:inherit;font-weight:600;font-size:.92rem;border:0;background:transparent;color:var(--muted);padding:.42rem 1.1rem;border-radius:999px;cursor:pointer}
@@ -59,7 +59,35 @@ td:first-child{font-weight:600;min-width:11rem}
 .tip-entry dd{margin:0}
 [hidden]{display:none!important}
 footer{max-width:1200px;margin:2rem auto;padding:1rem 1.2rem;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
-@media (max-width:700px){header h1{font-size:1.5rem}th,td{padding:.5rem}}
+@media (max-width:700px){th,td{padding:.5rem}}
+.hint-touch{display:none}
+@media (hover:none),(pointer:coarse){.hint-hover{display:none}.hint-touch{display:inline}}
+@media (max-width:760px){
+  body{font-size:15px}
+  header{min-height:auto}
+  header .wrap{padding:3.2rem 1rem 1.3rem}
+  header .kicker{font-size:.68rem;margin-bottom:.6rem}
+  header .tagline{font-size:.98rem;margin-bottom:.6rem}
+  header .credit{font-size:.62rem;left:.8rem;right:.8rem;text-align:right}
+  main,#mapview{padding:.8rem}
+  .viewbar .wrap{padding:.55rem .8rem;justify-content:space-between}
+  .viewbar .wrap{flex-wrap:nowrap;gap:.6rem}
+  .seg{flex:0 1 210px}.seg button{flex:1;padding:.5rem .8rem}
+  .viewbar .count{font-size:.8rem;white-space:nowrap}
+  h2{font-size:1.18rem;margin-top:1.8rem}
+  #map{height:calc(100svh - 150px);min-height:380px;border-radius:10px}
+  .legend{gap:.7rem;font-size:.82rem}
+  /* Tables become one card per row */
+  .table-wrap{background:transparent;border:0;overflow:visible}
+  .table-wrap table,.table-wrap tbody,.table-wrap tr,.table-wrap td{display:block;width:100%}
+  .table-wrap thead{display:none}
+  .table-wrap tr{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.7rem .85rem;margin:0 0 .75rem}
+  .table-wrap td{border:0;padding:.22rem 0;display:grid;grid-template-columns:7.2rem 1fr;gap:.6rem}
+  .table-wrap td::before{content:attr(data-label);font-weight:600;color:var(--muted);font-size:.85rem}
+  .table-wrap td:first-child{display:block;font-size:1.05rem;padding-bottom:.4rem;margin-bottom:.25rem;border-bottom:1px solid var(--line)}
+  .table-wrap td:first-child::before{content:none}
+  .table-wrap td:empty{display:none}
+}
 """
 
 PAGE = """<!DOCTYPE html>
@@ -75,7 +103,7 @@ PAGE = """<!DOCTYPE html>
 <body>
 <header style="--hero:url('{hero}')"><div class="credit">{credit}</div><div class="wrap"><span class="kicker">{kicker}</span><h1>{title}</h1><p class="tagline">{tagline}</p><div class="meta">Updated {updated}</div></div></header>
 <nav class="viewbar" aria-label="View"><div class="wrap"><div class="seg" role="group"><button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="map" aria-pressed="false">Map</button></div><span class="count">{count} spots on the map</span></div></nav>
-<section id="mapview" hidden><div id="map" role="region" aria-label="Map of report locations"></div><div class="legend">{legend}</div><p class="maphint">Hover over a pin (or tap it on a phone) to see the report. Pins are approximate public access points unless the report pins an exact spot.</p></section>
+<section id="mapview" hidden><div id="map" role="region" aria-label="Map of report locations"></div><div class="legend">{legend}</div><p class="maphint"><span class="hint-hover">Hover over a pin to see the report; click it for full details.</span><span class="hint-touch">Tap a pin to see the report.</span> Pins are approximate public access points unless the report pins an exact spot.</p></section>
 <main id="listview">
 {body}
 </main>
@@ -171,6 +199,8 @@ JS = r"""
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const COLORS = %s;
   let map;
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const small = window.matchMedia('(max-width: 760px)').matches;
   const cut = (t, n) => t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t;
   function entry(s, full){
     const c = COLORS[s.group %% COLORS.length];
@@ -179,17 +209,17 @@ JS = r"""
   }
   function initMap(){
     if (map) { map.invalidateSize(); return; }
-    map = L.map('map', {scrollWheelZoom: true});
+    map = L.map('map', {scrollWheelZoom: !small, tap: true});
     // Several basemaps from different providers, so one blocked or failing
     // tile server never leaves the map blank.
     const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
     const bases = [
+      ['Topo', L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+        {maxZoom: 19, attribution: 'Tiles &copy; Esri'})],
       ['Streets', L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
         {maxZoom: 19, subdomains: 'abcd', attribution: OSM + ' &copy; <a href="https://carto.com/attributions">CARTO</a>'})],
       ['Satellite', L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
         {maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'})],
-      ['Topo', L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-        {maxZoom: 19, attribution: 'Tiles &copy; Esri'})],
       ['OpenStreetMap', L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
         {maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin', attribution: OSM})]
     ];
@@ -208,7 +238,7 @@ JS = r"""
     });
     bases[0][1].addTo(map);
     map.on('baselayerchange', e => { current = bases.findIndex(b => b[1] === e.layer); });
-    L.control.layers(Object.fromEntries(bases), null, {position: 'topright'}).addTo(map);
+    L.control.layers(Object.fromEntries(bases), null, {position: 'topright', collapsed: true}).addTo(map);
     const byPos = new Map();
     SPOTS.forEach(s => { const k = s.lat.toFixed(4)+','+s.lng.toFixed(4); if(!byPos.has(k)) byPos.set(k, []); byPos.get(k).push(s); });
     const bounds = [];
@@ -218,12 +248,13 @@ JS = r"""
         fillColor: COLORS[s.group %% COLORS.length], fillOpacity: .95}).addTo(map);
       const html = list.map(e => entry(e, false)).join('');
       const fullHtml = list.map(e => entry(e, true)).join('');
-      m.bindTooltip(html + '<p style="margin:.4rem 0 0;color:#5d6b6b">Click the pin for full details.</p>', {className: 'fish-tip', direction: 'auto', sticky: false, opacity: 1});
-      m.bindPopup(fullHtml + '<p style="margin:.5rem 0 0"><a href="'+esc(s.url)+'" target="_blank" rel="noopener">Open in Apple Maps</a></p>', {maxWidth: 340, maxHeight: 420});
+      if (canHover) m.bindTooltip(html + '<p style="margin:.4rem 0 0;color:#5d6b6b">Click the pin for full details.</p>', {className: 'fish-tip', direction: 'auto', sticky: false, opacity: 1});
+      m.bindPopup(fullHtml + '<p style="margin:.5rem 0 0"><a href="'+esc(s.url)+'" target="_blank" rel="noopener">Open in Apple Maps</a></p>',
+        {maxWidth: Math.min(340, window.innerWidth - 60), maxHeight: Math.min(420, Math.round(window.innerHeight * 0.55)), autoPanPadding: [20, 70]});
       m.on('click', () => m.closeTooltip());
       bounds.push([s.lat, s.lng]);
     });
-    map.fitBounds(bounds, {padding: [60, 60]});
+    map.fitBounds(bounds, {padding: small ? [24, 24] : [60, 60]});
   }
   function show(view){
     document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
@@ -236,6 +267,23 @@ JS = r"""
   if (location.hash === '#map') show('map');
 })();
 """ % json.dumps(COLORS)
+
+
+def label_cells(m) -> str:
+    """Give every td a data-label with its column header, for the mobile card layout."""
+    tbl = m.group(0)
+    heads = [re.sub(r"<[^>]+>", "", h).strip() for h in re.findall(r"<th[^>]*>(.*?)</th>", tbl, flags=re.S)]
+
+    def row(rm):
+        k = -1
+
+        def cell(cm):
+            nonlocal k
+            k += 1
+            label = html.escape(heads[k] if k < len(heads) else "", quote=True)
+            return f'<td{cm.group(1)} data-label="{label}">'
+        return re.sub(r"<td([^>]*)>", cell, rm.group(0))
+    return re.sub(r"<tr>.*?</tr>", row, tbl, flags=re.S)
 
 
 def build(site: Path) -> None:
@@ -260,6 +308,7 @@ def build(site: Path) -> None:
     groups = ["Shop and guide reports" if g.lower() == "running list" else g for g in groups]
     text = drop_hidden_columns(text)
     body = markdown.markdown(text, extensions=["tables", "sane_lists"])
+    body = re.sub(r"<table>.*?</table>", label_cells, body, flags=re.S)
     body = body.replace("<table>", '<div class="table-wrap"><table>').replace("</table>", "</table></div>")
     body = re.sub(r'<a href="(https?://[^"]+)"', r'<a href="\1" target="_blank" rel="noopener"', body)
     desc = re.sub(r"<[^>]+>", "", body.split("</p>")[0])[:200].strip()
