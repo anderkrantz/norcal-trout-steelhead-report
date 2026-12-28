@@ -4,90 +4,133 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NorCal Trout &amp; Steelhead Report</title>
-<meta name="description" content="How to read this list
-Each row is one recent report for trout, steelhead or salmon between San Francisco and Shasta Lake, newest first. Location confidence says how the spot was pinned down:">
+<meta name="description" content="Where the trout, steelhead and salmon are biting right now, from guide reports and social posts, with flies, flows and map pins.">
+<meta property="og:title" content="NorCal Trout &amp; Steelhead Report">
+<meta property="og:description" content="Where the trout, steelhead and salmon are biting right now, from guide reports and social posts, with flies, flows and map pins.">
+<meta property="og:image" content="https://upload.wikimedia.org/wikipedia/commons/3/3b/Steelhead_%2824354769644%29.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f2b36'/%3E%3Cpath d='M4 16c5-7 13-7 18 0l6-5v10l-6-5c-5 7-13 7-18 0z' fill='%23fff'/%3E%3Ccircle cx='10' cy='15' r='1.5' fill='%23d23b22'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..800&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2a2a;--muted:#5d6b6b;--line:#e2ddd2;--accent:#1f6f6b;--chip:#e8f1ef}
-@media (prefers-color-scheme:dark){:root{--bg:#121716;--card:#1a2120;--ink:#e6ecea;--muted:#9aa8a6;--line:#2b3533;--accent:#6cc3bd;--chip:#21302e}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-header{position:relative;color:#fff;min-height:min(62vh,520px);display:flex;align-items:flex-end;background:#0d2a2a center/cover no-repeat;background-image:linear-gradient(180deg,rgba(5,20,22,.15) 0%,rgba(5,20,22,.35) 45%,rgba(5,20,22,.88) 100%),var(--hero)}
-header .wrap{max-width:1200px;width:100%;margin:0 auto;padding:3rem 1.2rem 2rem}
-header .kicker{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:rgba(255,255,255,.16);backdrop-filter:blur(4px);padding:.3rem .7rem;border-radius:999px;margin-bottom:.9rem}
-header h1{margin:0 0 .5rem;font-size:clamp(2rem,5.5vw,3.6rem);line-height:1.05;letter-spacing:-.02em;text-shadow:0 2px 18px rgba(0,0,0,.45)}
-header .tagline{margin:0 0 1rem;font-size:clamp(1rem,2.2vw,1.25rem);max-width:46rem;opacity:.95}
-header .meta{font-size:.9rem;opacity:.85}
-header .credit{position:absolute;right:.8rem;top:.6rem;font-size:.72rem;opacity:.75}
-header .credit a{color:#fff}
-main{max-width:1200px;margin:0 auto;padding:1.2rem}
-h2{margin:2.2rem 0 .6rem;padding-bottom:.3rem;border-bottom:2px solid var(--line);font-size:1.35rem}
-h3{margin:1.6rem 0 .5rem;font-size:1.1rem}
-a{color:var(--accent)}
-.table-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:1rem 0}
-table{border-collapse:collapse;width:100%;font-size:.92rem}
-th,td{text-align:left;vertical-align:top;padding:.6rem .7rem;border-bottom:1px solid var(--line)}
-th{position:sticky;top:0;background:var(--chip);font-weight:600;white-space:nowrap}
-tr:last-child td{border-bottom:0}
-td:first-child{font-weight:600;min-width:11rem}
-.viewbar{position:sticky;top:0;z-index:1100;background:var(--bg);border-bottom:1px solid var(--line)}
-.viewbar .wrap{max-width:1200px;margin:0 auto;padding:.7rem 1.2rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
-.seg button{font:inherit;font-weight:600;font-size:.92rem;border:0;background:transparent;color:var(--muted);padding:.42rem 1.1rem;border-radius:999px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
-.viewbar .count{color:var(--muted);font-size:.88rem}
-#mapview{max-width:1200px;margin:0 auto;padding:1rem 1.2rem}
-#map{height:min(72vh,720px);border-radius:12px;border:1px solid var(--line)}
-.legend{display:flex;gap:1.2rem;flex-wrap:wrap;margin:.8rem 0 0;color:var(--muted);font-size:.88rem}
-.legend span::before{content:"";display:inline-block;width:.8rem;height:.8rem;border-radius:50%;margin-right:.4rem;vertical-align:-1px;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
-.maphint{color:var(--muted);font-size:.85rem;margin:.5rem 0 0}
-.leaflet-tooltip.fish-tip,.leaflet-popup-content{max-width:340px;white-space:normal;font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1d2a2a}
-.fish-tip{width:320px}
-.tip-entry+.tip-entry{border-top:1px solid #ddd;margin-top:.5rem;padding-top:.5rem}
-.tip-entry h4{margin:0 0 .25rem;font-size:14px}
-.tip-entry .grp{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fff;border-radius:4px;padding:1px 6px;margin-bottom:.3rem}
-.tip-entry dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.1rem .5rem}
-.tip-entry dt{font-weight:600;color:#5d6b6b}
-.tip-entry dd{margin:0}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1c22);--ink:light-dark(#0f2b36,#e6f0f2);--mut:light-dark(#4d6670,#9bb2ba);--line:light-dark(#d8e2e4,#26393f);--edge:light-dark(#a9bcc1,#41575f);--acc:light-dark(#d23b22,#ff7a5e);--hover:light-dark(#e6f0f3,#1a2d35)}
+*{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-footer{max-width:1200px;margin:2rem auto;padding:1rem 1.2rem;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
-@media (max-width:700px){th,td{padding:.5rem}}
-.hint-touch{display:none}
-@media (hover:none),(pointer:coarse){.hint-hover{display:none}.hint-touch{display:inline}}
-@media (max-width:760px){
-  body{font-size:15px}
-  header{min-height:auto}
-  header .wrap{padding:3.2rem 1rem 1.3rem}
-  header .kicker{font-size:.68rem;margin-bottom:.6rem}
-  header .tagline{font-size:.98rem;margin-bottom:.6rem}
-  header .credit{font-size:.62rem;left:.8rem;right:.8rem;text-align:right}
-  main,#mapview{padding:.8rem}
-  .viewbar .wrap{padding:.55rem .8rem;justify-content:space-between}
-  .viewbar .wrap{flex-wrap:nowrap;gap:.6rem}
-  .seg{flex:0 1 210px}.seg button{flex:1;padding:.5rem .8rem}
-  .viewbar .count{font-size:.8rem;white-space:nowrap}
-  h2{font-size:1.18rem;margin-top:1.8rem}
-  #map{height:calc(100svh - 150px);min-height:380px;border-radius:10px}
-  .legend{gap:.7rem;font-size:.82rem}
-  /* Tables become one card per row */
-  .table-wrap{background:transparent;border:0;overflow:visible}
-  .table-wrap table,.table-wrap tbody,.table-wrap tr,.table-wrap td{display:block;width:100%}
-  .table-wrap thead{display:none}
-  .table-wrap tr{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.7rem .85rem;margin:0 0 .75rem}
-  .table-wrap td{border:0;padding:.22rem 0;display:grid;grid-template-columns:7.2rem 1fr;gap:.6rem}
-  .table-wrap td::before{content:attr(data-label);font-weight:600;color:var(--muted);font-size:.85rem}
-  .table-wrap td:first-child{display:block;font-size:1.05rem;padding-bottom:.4rem;margin-bottom:.25rem;border-bottom:1px solid var(--line)}
-  .table-wrap td:first-child::before{content:none}
-  .table-wrap td:empty{display:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4,p,ul,dl,dd{margin:0;padding:0}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-underline-offset:.18em;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(360px,430px) minmax(0,1fr);height:100vh;height:100dvh}
+aside{display:flex;flex-direction:column;height:100vh;height:100dvh;border-right:1px solid var(--line)}
+header{flex:none;color:#fff;min-height:190px;padding:5rem 1.4rem 1rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(rgb(6 22 28/.05) 5%,rgb(6 22 28/.88)),var(--hero) center 45%/cover #17323c}
+h1{font-size:1.7rem;line-height:1.1;font-weight:800;letter-spacing:-.015em}
+.panel{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:1rem 1.4rem 2.5rem}
+.panel h2{font-size:1rem;font-weight:700;margin:1.5rem 0 .2rem}
+.panel h3{font-size:1.05rem;margin:1.6rem 0 .3rem}
+.panel h4{font-size:.95rem;margin:.9rem 0 .1rem}
+.sub{color:var(--mut);font-size:.9rem;margin-top:.4rem}
+.meta{color:var(--mut)}
+.list,.posts,.flies{list-style:none}
+.list button{width:calc(100% + 1.4rem);margin-inline:-.7rem;padding:.65rem .7rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;text-align:left;border:0;background:none;border-radius:10px;transition:background 120ms ease-out}
+.list button:hover{background:var(--hover)}
+.list strong{display:block;font-size:1.13rem;font-weight:700;line-height:1.25}
+.list small{display:block;color:var(--mut);font-size:.88rem;line-height:1.35}
+.list .g-well strong::after{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--acc);margin-left:.45em}
+.list .fl{text-align:right;font-weight:600;white-space:nowrap}
+.back{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;border:0;background:none;padding:0 .6rem 0 0;font-weight:600}
+.back svg,.x svg{width:16px;fill:none;stroke:currentColor;stroke-width:2}
+.panel .big{font-size:2.1rem;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:.4rem 0 .2rem;outline:none}
+dl{display:flex;flex-wrap:wrap;gap:.6rem 1.8rem;margin:1.1rem 0}
+dt{font-size:.88rem;color:var(--mut)}dd{font-size:1.25rem;font-weight:700;line-height:1.2}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:.5rem 1.1rem;background:var(--ink);color:var(--bg);border:0;border-radius:10px;font-weight:600;text-decoration:none;transition:transform 140ms ease-out,opacity 140ms ease-out}
+.btn:hover{opacity:.88}.btn:active{transform:scale(.98)}
+.flies li{display:flex;justify-content:space-between;gap:1rem;padding:.34rem 0;border-bottom:1px solid var(--line)}
+.flies b{font-weight:500;color:var(--mut);white-space:nowrap}
+.posts li{padding:.8rem 0;border-top:1px solid var(--line)}
+.posts strong{display:block;line-height:1.3;margin-bottom:.2rem}
+.notes{margin-top:2rem;border-top:1px solid var(--line);font-size:.93rem}
+.notes ul{padding-left:1.1rem}.notes li,.notes p{margin-top:.45rem;overflow-wrap:anywhere}
+.notes summary{cursor:pointer;font-weight:700;font-size:1rem;margin-top:1.5rem;min-height:44px;display:flex;align-items:center}
+footer{margin-top:1.4rem;color:var(--mut)}
+.seg{display:none}
+.mapbox{position:relative;height:100%;isolation:isolate;background:#cfe0dc}
+#map{height:100%;font:inherit;background:#cfe0dc}
+#map .leaflet-control{font-size:13px;color:#0f2b36}
+#map .leaflet-control a{color:#0f2b36}
+.pin{display:grid;place-items:center;outline:none}
+.pin i{display:block;width:18px;height:18px;border-radius:50%;background:#0f2b36;border:3px solid #fff;box-shadow:0 1px 4px rgb(8 34 44/.5);transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.pin.g-well i{background:#d23b22}.pin.g-old i{background:#fff;border-color:#0f2b36}
+.pin.hot i{transform:scale(1.45)}.pin:focus-visible i{outline:3px solid #d23b22;outline-offset:2px}
+.pin span{position:absolute;left:34px;top:50%;transform:translateY(-50%);white-space:nowrap;font-weight:700;font-size:14px;line-height:1;padding:4px 6px;border-radius:5px;background:rgb(255 255 255/.9);color:#0f2b36}
+.pin.left span{left:auto;right:34px}.pin.nolab span{display:none}.pin.hot span{display:block}
+.tip{position:absolute;z-index:1100;width:min(310px,calc(100% - 16px));padding:.8rem .95rem;background:#0f2b36;color:#fff;border-radius:10px;font-size:.9rem;line-height:1.4;pointer-events:none}
+.tip strong{display:block;font-size:1.05rem}.tip span{opacity:.82}.tip p{margin-top:.35rem}
+.key{position:absolute;z-index:1000;left:10px;bottom:10px;padding:.5rem .7rem;border-radius:8px;background:rgb(255 255 255/.92);color:#0f2b36;font-size:.84rem;display:grid;gap:.1rem}
+.key span::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.5em;border-radius:50%;background:#0f2b36;border:2px solid #0f2b36}
+.key .k1::before{background:#d23b22;border-color:#d23b22}.key .k3::before{background:#fff}
+.nomap{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:2rem;color:#0f2b36}
+.card{display:none}
+@media(max-width:859px){
+.app{display:flex;flex-direction:column;height:auto;min-height:100vh;min-height:100dvh}
+aside{display:contents}
+header{min-height:130px;padding:2.8rem 1rem .8rem}h1{font-size:1.5rem}
+.seg{order:1;display:flex;margin:.6rem 1rem;border:1px solid var(--edge);border-radius:10px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;min-height:44px;border-radius:8px;font-weight:600;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+main{order:2;flex:1}
+.mapbox{height:max(420px,calc(100vh - 202px));height:max(420px,calc(100dvh - 202px))}
+.panel{order:3;overflow:visible;padding-inline:1rem}
+[data-show=map] .panel,[data-show=list] main{display:none}
+.card{display:block;position:fixed;left:10px;right:10px;bottom:12px;z-index:1200;background:var(--bg);border-radius:14px;padding:1rem 1.1rem;box-shadow:0 10px 34px rgb(8 34 44/.32);animation:rise 200ms cubic-bezier(.23,1,.32,1)}
+.card strong{font-size:1.3rem;padding-right:2.5rem;display:block}
+.acts{display:flex;align-items:center;gap:1.2rem;margin-top:.8rem}
+.x{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;background:none}
+.pin span{font-size:13px}
 }
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header style="--hero:url('https://upload.wikimedia.org/wikipedia/commons/3/3b/Steelhead_%2824354769644%29.jpg')"><div class="credit">Steelhead photo by Oregon State University, <a href="https://commons.wikimedia.org/wiki/File:Steelhead_(24354769644).jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a></div><div class="wrap"><span class="kicker">Fly fishing report · San Francisco to Shasta</span><h1>NorCal Trout &amp; Steelhead Report</h1><p class="tagline">Where the trout, steelhead and salmon are biting right now, from guide reports and social posts, with flies, flows and map pins.</p><div class="meta">Updated Dec 27, 2026</div></div></header>
-<nav class="viewbar" aria-label="View"><div class="wrap"><div class="seg" role="group"><button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="map" aria-pressed="false">Map</button></div><span class="count">25 spots on the map</span></div></nav>
-<section id="mapview" hidden><div id="map" role="region" aria-label="Map of report locations"></div><div class="legend"><span style="--c:#1f6f6b">Shop and guide reports</span><span style="--c:#e07a1f">From Instagram, TikTok and YouTube</span></div><p class="maphint"><span class="hint-hover">Hover over a pin to see the report; click it for full details.</span><span class="hint-touch">Tap a pin to see the report.</span> Pins are approximate public access points unless the report pins an exact spot.</p></section>
-<main id="listview">
-<h2>How to read this list</h2>
+<div class="app" data-show="map">
+<aside><header style="--hero:url('https://upload.wikimedia.org/wikipedia/commons/3/3b/Steelhead_%2824354769644%29.jpg')"><h1>NorCal Trout &amp; Steelhead Report</h1><p>Updated Dec 27, 2026</p></header><div class="panel"></div></aside>
+<div class="seg" role="group" aria-label="View"><button type="button" data-view="map" aria-pressed="true">Map</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
+<main><div class="mapbox"><div id="map" role="region" aria-label="Map of report locations"></div><div class="tip" hidden></div><p class="key"><span class="k1">Fishing well</span><span>Other recent reports</span><span class="k3">Older reports</span></p></div></main>
+<section class="card" aria-live="polite" hidden></section>
+</div>
+<template id="intro"><p>The Lower Sac, Yuba and Pit are fishing best right now; the Trinity is low, clear and tough until rain brings fresh steelhead. Updated Dec 25: a big storm arrives this weekend, with rain in Redding Sunday and the Eel forecast to reach 85,000 cfs by Tuesday. Expect high, colored water through New Year’s; the Lower Sac before Sunday is the best bet.</p></template>
+<template id="notes"><section class="notes"><h2>Notes on the pins</h2><p>Map pins are approximate coordinates for a common public access point, not exact holes.</p>
+<ul>
+<li><strong>Lower Sac pin</strong>: reports give only flows out of Keswick, so the pin is the Posse Grounds walk-in access in Redding. Fly Fish Food quoted about 5,770 cfs, which conflicts with the 3,170 cfs and 3,100 cfs from two Redding shops; the list uses the shop numbers.</li>
+<li><strong>Upper Sac, Lower McCloud, Yuba and Feather pins</strong>: no section named, so each pin is the best-known public access.</li>
+<li><strong>Main Eel</strong>: Scotia sits west of the Redding latitude and slightly outside the SF-to-Shasta box. It is included because it is the closest coastal steelhead river with fresh fish.</li>
+<li><strong>Closed right now</strong> (low-flow rules): CDFW listed the South Fork Eel, Middle Fork Eel, Van Duzen, Mad and Mendocino coast streams closed as of Dec 21. Fishing the North Coast reported the closures lifting Dec 24 as the storm arrived, so check the CDFW low-flow line before you go.</li>
+<li><strong>Russian River</strong>: open under low-flow rules, but no public report since March 2026 turned up.</li>
+<li><strong>Salmon pin</strong>: the guides name only the Cottonwood to Red Bluff stretch, so the pin is Bend Bridge Park, a public boat ramp inside it.</li>
+</ul><h2>How to read this</h2><p>Each row is one recent report for trout, steelhead or salmon between San Francisco and Shasta Lake, newest first. Location confidence says how the spot was pinned down:</p>
+<ul>
+<li><strong>Named</strong>: the report names the river section, town or access point.</li>
+<li><strong>Guessed</strong>: the report names only the river or a broad stretch, so the pin is the most likely access point. Treat it as a starting point, not the exact hole.</li>
+</ul>
+<p>The running list comes from fly shop and guide reports. Public Instagram and TikTok posts are in their own table below it. Apple Maps links open the pin on iPhone or Mac.</p><h2>Social posts</h2><p>Steelhead are coming to hand on the Trinity near Lewiston, and the Lower Sac is fishing well in Redding, both by drift boat and on foot by the Sundial Bridge. Each spot was located by matching video frames and photos to satellite images or Google image search. A pin marked Named was confirmed by a landmark match or by the poster; Guessed pins are the nearest likely access where no match turned up.</p>
+<p>Checked with no usable trout or steelhead report this month: @sonoraflyco (gear posts only), @flyfishingspecialties (gear post), and the TikTok tags #norcalsteelhead, #norcalflyfishing, #californiaflyfishing, #yubariver and #lowersac. Confluence’s Dec 7 and Dec 9 posts were about the Rogue in Oregon, so they’re left off.</p>
+<p>On YouTube, Trout OPS’s Nov 30 Lower Yuba video is left off because the footage is from summer. Other recent steelhead videos turned out to be from Oregon, Washington or the Great Lakes.</p><details><summary>Sources</summary><ul>
+<li><a href="https://www.theflyshop.com/streamreport.html" target="_blank" rel="noopener">The Fly Shop stream report</a>, Redding (Dec 12, 2026 and earlier)</li>
+<li><a href="https://www.flyfishingreports.com/fish_reports/247990/the-river-is-currently-running-low-and-clear.php" target="_blank" rel="noopener">The Fly Shop: Trinity</a>, <a href="https://www.flyfishingreports.com/fish_reports/247989/the-pit-remains-in-good-shape.php" target="_blank" rel="noopener">Pit</a>, <a href="https://www.flyfishingreports.com/fish_reports/247991/the-water-temps-have-dropped-into-the-low-40s-and-fishing-has-slowed-down.php" target="_blank" rel="noopener">Upper Sac</a></li>
+<li><a href="https://www.confluenceoutfitters.com/confluence-fishing-report.aspx" target="_blank" rel="noopener">Confluence Outfitters fishing report</a></li>
+<li><a href="https://www.flyfishfood.com/blogs/fly-fishing-reports/sacramento-river" target="_blank" rel="noopener">Fly Fish Food: Sacramento River</a> (Dec 13, 2026)</li>
+<li><a href="https://flyfishingspecialties.com/american-river-report-12-9-26/" target="_blank" rel="noopener">Fly Fishing Specialties: American River 12-9-26</a> and <a href="https://flyfishingspecialties.com/lower-yuba-river-report-12-8-26/" target="_blank" rel="noopener">Lower Yuba 12-8-26</a></li>
+<li><a href="https://www.lostcoastoutfitters.com/blogs/fishing-report" target="_blank" rel="noopener">Lost Coast Outfitters fishing report</a> (Dec 9, 2026)</li>
+<li><a href="https://fishingthenorthcoast.com/2026/12/11/steelhead-waiting-on-the-next-round-of-rain/" target="_blank" rel="noopener">Fishing the North Coast, Dec 11, 2026</a></li>
+<li>CDFW low-flow status: <a href="https://wildlife.ca.gov/Fishing/Inland/Low-Flow/Central-Coast" target="_blank" rel="noopener">Central Coast</a> and <a href="https://wildlife.ca.gov/Fishing/Inland/Low-Flow/North-Coast" target="_blank" rel="noopener">North Coast</a> (Dec 11, 2026)</li>
+<li><a href="https://tacoflyco.com/news/trinity-river-winter-steelhead-fishing-report-december-6-18/" target="_blank" rel="noopener">Taco Fly Co: Trinity winter steelhead report, Dec 6 to 18</a> (posted Dec 21, 2026)</li>
+<li><a href="https://fishingthenorthcoast.com/2026/12/24/smith-river-offers-the-best-bet-for-holiday-steelhead/" target="_blank" rel="noopener">Fishing the North Coast, Dec 24, 2026</a></li>
+<li>Salmon season: <a href="https://www.silverruntackle.com/salmon-fishing/sacramento-2026" target="_blank" rel="noopener">2026 dates by river section</a>, <a href="https://kymkemp.com/2026/05/13/chinook-salmon-under-water-cdfw-photo-chinook-fishing-to-reopen-on-klamath-trinity-and-sacramento-rivers-after-3-year-closure/" target="_blank" rel="noopener">2026 limits</a>, and a <a href="https://www.justinthompsonfishing.com/fishing-reports/sacramento-fishing-report-11272026" target="_blank" rel="noopener">Redding guide confirming the Dec 31 close</a></li>
+</ul></details><footer>Compiled from public fly shop, guide and social media reports. Map pins are approximate public access points unless marked as named. Check CDFW regulations and closures before you go. Steelhead photo by Oregon State University, <a href="https://commons.wikimedia.org/wiki/File:Steelhead_(24354769644).jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a>.</footer></section></template>
+<noscript><style>.app{display:none}</style><div style="max-width:60rem;margin:auto;padding:1rem"><h1>NorCal Trout &amp; Steelhead Report</h1><p>Updated Dec 27, 2026</p><h2>How to read this list</h2>
 <p>Each row is one recent report for trout, steelhead or salmon between San Francisco and Shasta Lake, newest first. Location confidence says how the spot was pinned down:</p>
 <ul>
 <li><strong>Named</strong>: the report names the river section, town or access point.</li>
@@ -96,7 +139,7 @@ footer{max-width:1200px;margin:2rem auto;padding:1rem 1.2rem;color:var(--muted);
 <p>The running list comes from fly shop and guide reports. Public Instagram and TikTok posts are in their own table below it. Apple Maps links open the pin on iPhone or Mac.</p>
 <h2>Running list</h2>
 <p>The Lower Sac, Yuba and Pit are fishing best right now; the Trinity is low, clear and tough until rain brings fresh steelhead. Updated Dec 25: a big storm arrives this weekend, with rain in Redding Sunday and the Eel forecast to reach 85,000 cfs by Tuesday. Expect high, colored water through New Year’s; the Lower Sac before Sunday is the best bet.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Location</th>
@@ -110,109 +153,109 @@ footer{max-width:1200px;margin:2rem auto;padding:1rem 1.2rem;color:var(--muted);
 </thead>
 <tbody>
 <tr>
-<td data-label="Location">Main Eel near Scotia, Humboldt</td>
-<td data-label="Report date">Dec 24, 2026</td>
-<td data-label="Conditions">2,300 cfs and fishable on Dec 24, but forecast to blow out: about 25,000 cfs Sunday and 85,000 cfs Tuesday. Needs about two weeks of dry weather to fish again. The main Eel from the South Fork up to Cape Horn Dam stays closed until Jan 1.</td>
-<td data-label="Flies and tackle">Not in report</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Eel+River+Scotia&amp;ll=40.4874,-124.1003" target="_blank" rel="noopener">Scotia</a></td>
-<td data-label="Pin">Guessed</td>
-<td data-label="Source"><a href="https://fishingthenorthcoast.com/2026/12/24/smith-river-offers-the-best-bet-for-holiday-steelhead/" target="_blank" rel="noopener">Fishing the North Coast</a></td>
+<td>Main Eel near Scotia, Humboldt</td>
+<td>Dec 24, 2026</td>
+<td>2,300 cfs and fishable on Dec 24, but forecast to blow out: about 25,000 cfs Sunday and 85,000 cfs Tuesday. Needs about two weeks of dry weather to fish again. The main Eel from the South Fork up to Cape Horn Dam stays closed until Jan 1.</td>
+<td>Not in report</td>
+<td><a href="https://maps.apple.com/?q=Eel+River+Scotia&amp;ll=40.4874,-124.1003" target="_blank" rel="noopener">Scotia</a></td>
+<td>Guessed</td>
+<td><a href="https://fishingthenorthcoast.com/2026/12/24/smith-river-offers-the-best-bet-for-holiday-steelhead/" target="_blank" rel="noopener">Fishing the North Coast</a></td>
 </tr>
 <tr>
-<td data-label="Location">Lower Sacramento below Keswick, Redding</td>
-<td data-label="Report date">Dec 20, 2026</td>
-<td data-label="Conditions">5,400 cfs at Bend Bridge and clear on Dec 20; about 3,100 to 3,170 cfs out of Keswick earlier in the month. Streamers and Poachers 7 to 10 AM, then BWOs and midges 10 AM to 1 PM. Trout still on eggs. Heavy rain is due Sunday, Dec 27, so fish it before the storm and expect color after.</td>
-<td data-label="Flies and tackle">Egan’s Poacher #12, Sparkle Minnow Sculpin #6, Juju Baetis #22, black Zebra Midge #20, Frenchie Jig #12, #22 BWO dries. Also Sweet Pea, RP’s Point Fly, Rubberlegs, Olive Hotspot and egg patterns. Dry-dropper: Chubby with two tungsten nymphs</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Posse+Grounds+Redding&amp;ll=40.5927,-122.3925" target="_blank" rel="noopener">Posse Grounds</a></td>
-<td data-label="Pin">Guessed</td>
-<td data-label="Source"><a href="https://www.flyfishfood.com/blogs/fly-fishing-reports/sacramento-river" target="_blank" rel="noopener">Fly Fish Food</a>, <a href="https://www.theflyshop.com/streamreport.html" target="_blank" rel="noopener">The Fly Shop</a>, <a href="https://www.lostcoastoutfitters.com/blogs/fishing-report/lower-sac-trinity-river-fly-fishing-report-1" target="_blank" rel="noopener">Lost Coast</a></td>
+<td>Lower Sacramento below Keswick, Redding</td>
+<td>Dec 20, 2026</td>
+<td>5,400 cfs at Bend Bridge and clear on Dec 20; about 3,100 to 3,170 cfs out of Keswick earlier in the month. Streamers and Poachers 7 to 10 AM, then BWOs and midges 10 AM to 1 PM. Trout still on eggs. Heavy rain is due Sunday, Dec 27, so fish it before the storm and expect color after.</td>
+<td>Egan’s Poacher #12, Sparkle Minnow Sculpin #6, Juju Baetis #22, black Zebra Midge #20, Frenchie Jig #12, #22 BWO dries. Also Sweet Pea, RP’s Point Fly, Rubberlegs, Olive Hotspot and egg patterns. Dry-dropper: Chubby with two tungsten nymphs</td>
+<td><a href="https://maps.apple.com/?q=Posse+Grounds+Redding&amp;ll=40.5927,-122.3925" target="_blank" rel="noopener">Posse Grounds</a></td>
+<td>Guessed</td>
+<td><a href="https://www.flyfishfood.com/blogs/fly-fishing-reports/sacramento-river" target="_blank" rel="noopener">Fly Fish Food</a>, <a href="https://www.theflyshop.com/streamreport.html" target="_blank" rel="noopener">The Fly Shop</a>, <a href="https://www.lostcoastoutfitters.com/blogs/fishing-report/lower-sac-trinity-river-fly-fishing-report-1" target="_blank" rel="noopener">Lost Coast</a></td>
 </tr>
 <tr>
-<td data-label="Location">Sacramento River salmon, Cottonwood to Red Bluff</td>
-<td data-label="Report date">Dec 1 to 19, 2026</td>
-<td data-label="Conditions">Late-fall king salmon. Three guides reported fresh fish: bright kings between Cottonwood and Red Bluff on Dec 1, fish showing from Redding down to Red Bluff on Dec 15, and great fishing at Red Bluff on Dec 19. Salmon season from the Deschutes Road bridge to Woodson Bridge ends Dec 31; the limit is 2 a day, 4 in possession. Check CDFW rules before you go, and expect high, colored water after the storm.</td>
-<td data-label="Flies and tackle">Salmon tackle not in reports</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Bend+Bridge+Park+Red+Bluff&amp;ll=40.2631,-122.2230" target="_blank" rel="noopener">Bend Bridge Park</a></td>
-<td data-label="Pin">Guessed</td>
-<td data-label="Source"><a href="https://fishingbooker.com/reports/view/135372" target="_blank" rel="noopener">Northern California Guide Service</a>, <a href="https://www.norcalfishreports.com/fish_reports/247958/sacramento-river-kings!!.php" target="_blank" rel="noopener">Justin Thompson</a>, <a href="https://fishingbooker.com/reports/view/134541" target="_blank" rel="noopener">Fryesfishing</a></td>
+<td>Sacramento River salmon, Cottonwood to Red Bluff</td>
+<td>Dec 1 to 19, 2026</td>
+<td>Late-fall king salmon. Three guides reported fresh fish: bright kings between Cottonwood and Red Bluff on Dec 1, fish showing from Redding down to Red Bluff on Dec 15, and great fishing at Red Bluff on Dec 19. Salmon season from the Deschutes Road bridge to Woodson Bridge ends Dec 31; the limit is 2 a day, 4 in possession. Check CDFW rules before you go, and expect high, colored water after the storm.</td>
+<td>Salmon tackle not in reports</td>
+<td><a href="https://maps.apple.com/?q=Bend+Bridge+Park+Red+Bluff&amp;ll=40.2631,-122.2230" target="_blank" rel="noopener">Bend Bridge Park</a></td>
+<td>Guessed</td>
+<td><a href="https://fishingbooker.com/reports/view/135372" target="_blank" rel="noopener">Northern California Guide Service</a>, <a href="https://www.norcalfishreports.com/fish_reports/247958/sacramento-river-kings!!.php" target="_blank" rel="noopener">Justin Thompson</a>, <a href="https://fishingbooker.com/reports/view/134541" target="_blank" rel="noopener">Fryesfishing</a></td>
 </tr>
 <tr>
-<td data-label="Location">Trinity River, Lewiston to Pigeon Point</td>
-<td data-label="Report date">Dec 12 to 21, 2026</td>
-<td data-label="Conditions">About 300 cfs, low and clear. Bites sparse and fish not aggressive; they hold in the heads of runs, slow water and back eddies, with a decent number around Junction City. Grabs pick up after lunch as the day warms. The weekend storm should bring fresh fish along with higher, colored water.</td>
-<td data-label="Flies and tackle">TB Golden Stone, Pat’s Rubberlegs, jigged Pheasant Tail, Frenchie, #16 Olive Hot Spot, eggs. Swing: Ho-bo Spey, Beaded Assassin, Brett’s Klamath Skater. Smaller flies have worked better, and a midge hatch produced bites</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Junction+City+Trinity+River&amp;ll=40.7307,-123.0567" target="_blank" rel="noopener">Junction City</a></td>
-<td data-label="Pin">Named</td>
-<td data-label="Source"><a href="https://tacoflyco.com/news/trinity-river-winter-steelhead-fishing-report-december-6-18/" target="_blank" rel="noopener">Taco Fly Co</a>, <a href="https://www.flyfishingreports.com/fish_reports/247990/the-river-is-currently-running-low-and-clear.php" target="_blank" rel="noopener">The Fly Shop</a>, <a href="https://www.confluenceoutfitters.com/confluence-fishing-report.aspx" target="_blank" rel="noopener">Confluence</a></td>
+<td>Trinity River, Lewiston to Pigeon Point</td>
+<td>Dec 12 to 21, 2026</td>
+<td>About 300 cfs, low and clear. Bites sparse and fish not aggressive; they hold in the heads of runs, slow water and back eddies, with a decent number around Junction City. Grabs pick up after lunch as the day warms. The weekend storm should bring fresh fish along with higher, colored water.</td>
+<td>TB Golden Stone, Pat’s Rubberlegs, jigged Pheasant Tail, Frenchie, #16 Olive Hot Spot, eggs. Swing: Ho-bo Spey, Beaded Assassin, Brett’s Klamath Skater. Smaller flies have worked better, and a midge hatch produced bites</td>
+<td><a href="https://maps.apple.com/?q=Junction+City+Trinity+River&amp;ll=40.7307,-123.0567" target="_blank" rel="noopener">Junction City</a></td>
+<td>Named</td>
+<td><a href="https://tacoflyco.com/news/trinity-river-winter-steelhead-fishing-report-december-6-18/" target="_blank" rel="noopener">Taco Fly Co</a>, <a href="https://www.flyfishingreports.com/fish_reports/247990/the-river-is-currently-running-low-and-clear.php" target="_blank" rel="noopener">The Fly Shop</a>, <a href="https://www.confluenceoutfitters.com/confluence-fishing-report.aspx" target="_blank" rel="noopener">Confluence</a></td>
 </tr>
 <tr>
-<td data-label="Location">Pit River, Pit 3 and Pit 5 (Big Bend)</td>
-<td data-label="Report date">Dec 12, 2026</td>
-<td data-label="Conditions">Rated good. Midges and BWOs. Flows can rise without notice, so leave when the river comes up. Euro rod and wading staff advised.</td>
-<td data-label="Flies and tackle">Perdigons, Hotspots, Pat’s Brown Rubberleg #6-8, Flashback Pheasant Tail #14-16, Zebra Midge #18, crayfish patterns, Zack’s Swimming Leech #8</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Big+Bend+Pit+River&amp;ll=41.0168,-121.9097" target="_blank" rel="noopener">Big Bend</a></td>
-<td data-label="Pin">Guessed</td>
-<td data-label="Source"><a href="https://www.flyfishingreports.com/fish_reports/247989/the-pit-remains-in-good-shape.php" target="_blank" rel="noopener">The Fly Shop</a></td>
+<td>Pit River, Pit 3 and Pit 5 (Big Bend)</td>
+<td>Dec 12, 2026</td>
+<td>Rated good. Midges and BWOs. Flows can rise without notice, so leave when the river comes up. Euro rod and wading staff advised.</td>
+<td>Perdigons, Hotspots, Pat’s Brown Rubberleg #6-8, Flashback Pheasant Tail #14-16, Zebra Midge #18, crayfish patterns, Zack’s Swimming Leech #8</td>
+<td><a href="https://maps.apple.com/?q=Big+Bend+Pit+River&amp;ll=41.0168,-121.9097" target="_blank" rel="noopener">Big Bend</a></td>
+<td>Guessed</td>
+<td><a href="https://www.flyfishingreports.com/fish_reports/247989/the-pit-remains-in-good-shape.php" target="_blank" rel="noopener">The Fly Shop</a></td>
 </tr>
 <tr>
-<td data-label="Location">Upper Sacramento, Dunsmuir area</td>
-<td data-label="Report date">Dec 12, 2026</td>
-<td data-label="Conditions">Rated fair. Water in the low 40s °F, so fish the warm midday hours.</td>
-<td data-label="Flies and tackle">BP Weiss, Olive Hotspot, olive #18 S&amp;M, black #18-20 Zebra Midge, Rubberlegs; #18-20 Adams and BWO dries</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Dunsmuir+Upper+Sacramento+River&amp;ll=41.2083,-122.2717" target="_blank" rel="noopener">Dunsmuir</a></td>
-<td data-label="Pin">Guessed</td>
-<td data-label="Source"><a href="https://www.flyfishingreports.com/fish_reports/247991/the-water-temps-have-dropped-into-the-low-40s-and-fishing-has-slowed-down.php" target="_blank" rel="noopener">The Fly Shop</a></td>
+<td>Upper Sacramento, Dunsmuir area</td>
+<td>Dec 12, 2026</td>
+<td>Rated fair. Water in the low 40s °F, so fish the warm midday hours.</td>
+<td>BP Weiss, Olive Hotspot, olive #18 S&amp;M, black #18-20 Zebra Midge, Rubberlegs; #18-20 Adams and BWO dries</td>
+<td><a href="https://maps.apple.com/?q=Dunsmuir+Upper+Sacramento+River&amp;ll=41.2083,-122.2717" target="_blank" rel="noopener">Dunsmuir</a></td>
+<td>Guessed</td>
+<td><a href="https://www.flyfishingreports.com/fish_reports/247991/the-water-temps-have-dropped-into-the-low-40s-and-fishing-has-slowed-down.php" target="_blank" rel="noopener">The Fly Shop</a></td>
 </tr>
 <tr>
-<td data-label="Location">American River, Upper Sunrise to Sailor Bar</td>
-<td data-label="Report date">Dec 9, 2026</td>
-<td data-label="Conditions">1,220 cfs, 52-53 °F. Guide is gearing up for the Jan 1 steelhead opener; best swing water that week is Upper Sunrise down to Sailor Bar, in the tailouts.</td>
-<td data-label="Flies and tackle">8-10mm eggs, Psycho Prince, Copper John, flesh flies, intruders, blue and black Hoh Bo Spey in clear water. 7-8 wt switch rod, 2X or heavier</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Sailor+Bar+American+River&amp;ll=38.6371,-121.2364" target="_blank" rel="noopener">Sailor Bar</a></td>
-<td data-label="Pin">Named</td>
-<td data-label="Source"><a href="https://flyfishingspecialties.com/american-river-report-12-9-26/" target="_blank" rel="noopener">Fly Fishing Specialties</a></td>
+<td>American River, Upper Sunrise to Sailor Bar</td>
+<td>Dec 9, 2026</td>
+<td>1,220 cfs, 52-53 °F. Guide is gearing up for the Jan 1 steelhead opener; best swing water that week is Upper Sunrise down to Sailor Bar, in the tailouts.</td>
+<td>8-10mm eggs, Psycho Prince, Copper John, flesh flies, intruders, blue and black Hoh Bo Spey in clear water. 7-8 wt switch rod, 2X or heavier</td>
+<td><a href="https://maps.apple.com/?q=Sailor+Bar+American+River&amp;ll=38.6371,-121.2364" target="_blank" rel="noopener">Sailor Bar</a></td>
+<td>Named</td>
+<td><a href="https://flyfishingspecialties.com/american-river-report-12-9-26/" target="_blank" rel="noopener">Fly Fishing Specialties</a></td>
 </tr>
 <tr>
-<td data-label="Location">Lower Yuba, Parks Bar area</td>
-<td data-label="Report date">Dec 8, 2026</td>
-<td data-label="Conditions">About 850 cfs, slate-green tint. Good fishing with multiple doubles and some dry fly action. In November, salmon redds ran from the bridge down to Daguerre, and trout are still on eggs.</td>
-<td data-label="Flies and tackle">Dead egg plus two bugs: small perdigons, Hot Spots, Sweet Peas, Birds Nest. Dries: small BWO, Parachute Adams, PMD, crippled caddis</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Parks+Bar+Yuba+River&amp;ll=39.2192,-121.2963" target="_blank" rel="noopener">Parks Bar</a></td>
-<td data-label="Pin">Guessed</td>
-<td data-label="Source"><a href="https://flyfishingspecialties.com/lower-yuba-river-report-12-8-26/" target="_blank" rel="noopener">Fly Fishing Specialties</a></td>
+<td>Lower Yuba, Parks Bar area</td>
+<td>Dec 8, 2026</td>
+<td>About 850 cfs, slate-green tint. Good fishing with multiple doubles and some dry fly action. In November, salmon redds ran from the bridge down to Daguerre, and trout are still on eggs.</td>
+<td>Dead egg plus two bugs: small perdigons, Hot Spots, Sweet Peas, Birds Nest. Dries: small BWO, Parachute Adams, PMD, crippled caddis</td>
+<td><a href="https://maps.apple.com/?q=Parks+Bar+Yuba+River&amp;ll=39.2192,-121.2963" target="_blank" rel="noopener">Parks Bar</a></td>
+<td>Guessed</td>
+<td><a href="https://flyfishingspecialties.com/lower-yuba-river-report-12-8-26/" target="_blank" rel="noopener">Fly Fishing Specialties</a></td>
 </tr>
 <tr>
-<td data-label="Location">Lower McCloud</td>
-<td data-label="Report date">Nov 17, 2026</td>
-<td data-label="Conditions">200 cfs release, very clear. Browns spawning, BWOs and caddis hatching. Older report.</td>
-<td data-label="Flies and tackle">October Caddis dry, Rubberlegs, Tungsten October Pupa, Olive Hotspot, Duracell, Sweet Pea, Copper John</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Ah-Di-Na+McCloud+River&amp;ll=41.1150,-122.1000" target="_blank" rel="noopener">Ah-Di-Na</a></td>
-<td data-label="Pin">Guessed</td>
-<td data-label="Source"><a href="https://www.theflyshop.com/streamreport.html" target="_blank" rel="noopener">The Fly Shop</a></td>
+<td>Lower McCloud</td>
+<td>Nov 17, 2026</td>
+<td>200 cfs release, very clear. Browns spawning, BWOs and caddis hatching. Older report.</td>
+<td>October Caddis dry, Rubberlegs, Tungsten October Pupa, Olive Hotspot, Duracell, Sweet Pea, Copper John</td>
+<td><a href="https://maps.apple.com/?q=Ah-Di-Na+McCloud+River&amp;ll=41.1150,-122.1000" target="_blank" rel="noopener">Ah-Di-Na</a></td>
+<td>Guessed</td>
+<td><a href="https://www.theflyshop.com/streamreport.html" target="_blank" rel="noopener">The Fly Shop</a></td>
 </tr>
 <tr>
-<td data-label="Location">Feather River low flow section, Oroville</td>
-<td data-label="Report date">Nov 15, 2026</td>
-<td data-label="Conditions">Steelheading sluggish; guides waiting on rain. Older report.</td>
-<td data-label="Flies and tackle">Not in report</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Bedrock+Park+Oroville&amp;ll=39.5166,-121.5605" target="_blank" rel="noopener">Bedrock Park</a></td>
-<td data-label="Pin">Guessed</td>
-<td data-label="Source"><a href="https://www.confluenceoutfitters.com/confluence-fishing-report.aspx" target="_blank" rel="noopener">Confluence Outfitters</a></td>
+<td>Feather River low flow section, Oroville</td>
+<td>Nov 15, 2026</td>
+<td>Steelheading sluggish; guides waiting on rain. Older report.</td>
+<td>Not in report</td>
+<td><a href="https://maps.apple.com/?q=Bedrock+Park+Oroville&amp;ll=39.5166,-121.5605" target="_blank" rel="noopener">Bedrock Park</a></td>
+<td>Guessed</td>
+<td><a href="https://www.confluenceoutfitters.com/confluence-fishing-report.aspx" target="_blank" rel="noopener">Confluence Outfitters</a></td>
 </tr>
 <tr>
-<td data-label="Location">Hat Creek, Powerhouse riffle</td>
-<td data-label="Report date">Nov 11, 2026</td>
-<td data-label="Conditions">Good Baetis hatches and small black stoneflies. Browns spawning in the Powerhouse riffle, so watch for redds. Older report.</td>
-<td data-label="Flies and tackle">Dry-dropper rigs, Weiss BP, Firefly, Olive Hotspot, Sweet Pea, Zebra Midge, #18-22 Adams and Baetis dries</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Hat+Creek+Powerhouse+2&amp;ll=40.9372,-121.5503" target="_blank" rel="noopener">Powerhouse 2</a></td>
-<td data-label="Pin">Named</td>
-<td data-label="Source"><a href="https://www.theflyshop.com/streamreport.html" target="_blank" rel="noopener">The Fly Shop</a></td>
+<td>Hat Creek, Powerhouse riffle</td>
+<td>Nov 11, 2026</td>
+<td>Good Baetis hatches and small black stoneflies. Browns spawning in the Powerhouse riffle, so watch for redds. Older report.</td>
+<td>Dry-dropper rigs, Weiss BP, Firefly, Olive Hotspot, Sweet Pea, Zebra Midge, #18-22 Adams and Baetis dries</td>
+<td><a href="https://maps.apple.com/?q=Hat+Creek+Powerhouse+2&amp;ll=40.9372,-121.5503" target="_blank" rel="noopener">Powerhouse 2</a></td>
+<td>Named</td>
+<td><a href="https://www.theflyshop.com/streamreport.html" target="_blank" rel="noopener">The Fly Shop</a></td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <h2>From Instagram, TikTok and YouTube</h2>
 <p>Steelhead are coming to hand on the Trinity near Lewiston, and the Lower Sac is fishing well in Redding, both by drift boat and on foot by the Sundial Bridge. Each spot was located by matching video frames and photos to satellite images or Google image search. A pin marked Named was confirmed by a landmark match or by the poster; Guessed pins are the nearest likely access where no match turned up.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Location</th>
@@ -226,133 +269,133 @@ footer{max-width:1200px;margin:2rem auto;padding:1rem 1.2rem;color:var(--muted);
 </thead>
 <tbody>
 <tr>
-<td data-label="Location">Pool below Tiger Creek Afterbay Dam, North Fork Mokelumne near Pioneer</td>
-<td data-label="Post date">Dec 27, 2026</td>
-<td data-label="Conditions">Low, clear water with the dam releasing, overcast with rain on the way. One nice wild brown trout landed. Access is partly closed by construction and drops about 100 feet down a steep bank. This is the southeast edge of the area.</td>
-<td data-label="Flies and tackle">Fly rod and small lures (Kastmaster)</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Tiger+Creek+Afterbay+Dam&amp;ll=38.4408,-120.5050" target="_blank" rel="noopener">Tiger Creek Afterbay</a></td>
-<td data-label="Pin">Named</td>
-<td data-label="Post"><a href="https://www.youtube.com/watch?v=15QYJ_cC_uc" target="_blank" rel="noopener">Searching for Wild Brown Trout on YouTube</a></td>
+<td>Pool below Tiger Creek Afterbay Dam, North Fork Mokelumne near Pioneer</td>
+<td>Dec 27, 2026</td>
+<td>Low, clear water with the dam releasing, overcast with rain on the way. One nice wild brown trout landed. Access is partly closed by construction and drops about 100 feet down a steep bank. This is the southeast edge of the area.</td>
+<td>Fly rod and small lures (Kastmaster)</td>
+<td><a href="https://maps.apple.com/?q=Tiger+Creek+Afterbay+Dam&amp;ll=38.4408,-120.5050" target="_blank" rel="noopener">Tiger Creek Afterbay</a></td>
+<td>Named</td>
+<td><a href="https://www.youtube.com/watch?v=15QYJ_cC_uc" target="_blank" rel="noopener">Searching for Wild Brown Trout on YouTube</a></td>
 </tr>
 <tr>
-<td data-label="Location">Folsom Lake, rocky shoreline; the exact bank isn’t shown</td>
-<td data-label="Post date">Dec 23, 2026</td>
-<td data-label="Conditions">Landlocked king salmon caught from shore.</td>
-<td data-label="Flies and tackle">Trout Candy spoons, barbless hooks</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Folsom+Point&amp;ll=38.6960,-121.1480" target="_blank" rel="noopener">Folsom Lake</a></td>
-<td data-label="Pin">Guessed</td>
-<td data-label="Post"><a href="https://www.tiktok.com/@clicliorwuttt/video/7722639870564355341" target="_blank" rel="noopener">@clicliorwuttt on TikTok</a></td>
+<td>Folsom Lake, rocky shoreline; the exact bank isn’t shown</td>
+<td>Dec 23, 2026</td>
+<td>Landlocked king salmon caught from shore.</td>
+<td>Trout Candy spoons, barbless hooks</td>
+<td><a href="https://maps.apple.com/?q=Folsom+Point&amp;ll=38.6960,-121.1480" target="_blank" rel="noopener">Folsom Lake</a></td>
+<td>Guessed</td>
+<td><a href="https://www.tiktok.com/@clicliorwuttt/video/7722639870564355341" target="_blank" rel="noopener">@clicliorwuttt on TikTok</a></td>
 </tr>
 <tr>
-<td data-label="Location">Trinity River near Lewiston</td>
-<td data-label="Post date">Dec 19 to 24, 2026</td>
-<td data-label="Conditions">Several big steelhead landed on guided floats, on mornings as cold as 27 °F. The guide’s Dec 24 post shows the river forecast to jump with the weekend storm.</td>
-<td data-label="Flies and tackle">Indicator nymph rigs, 9'6" 6 wt, line sized down to 6 lb fluorocarbon</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Old+Lewiston+Bridge&amp;ll=40.7096,-122.8053" target="_blank" rel="noopener">Lewiston</a></td>
-<td data-label="Pin">Guessed</td>
-<td data-label="Post"><a href="https://www.instagram.com/cellarrat/p/DhMgQGjFmfB/" target="_blank" rel="noopener">@cellarrat</a>, <a href="https://www.instagram.com/tacoflyco/p/DhQNTWXB78E/" target="_blank" rel="noopener">@tacoflyco</a>, <a href="https://www.instagram.com/tacoflyco/reel/DhWNMzluECq/" target="_blank" rel="noopener">@tacoflyco Dec 24</a></td>
+<td>Trinity River near Lewiston</td>
+<td>Dec 19 to 24, 2026</td>
+<td>Several big steelhead landed on guided floats, on mornings as cold as 27 °F. The guide’s Dec 24 post shows the river forecast to jump with the weekend storm.</td>
+<td>Indicator nymph rigs, 9'6" 6 wt, line sized down to 6 lb fluorocarbon</td>
+<td><a href="https://maps.apple.com/?q=Old+Lewiston+Bridge&amp;ll=40.7096,-122.8053" target="_blank" rel="noopener">Lewiston</a></td>
+<td>Guessed</td>
+<td><a href="https://www.instagram.com/cellarrat/p/DhMgQGjFmfB/" target="_blank" rel="noopener">@cellarrat</a>, <a href="https://www.instagram.com/tacoflyco/p/DhQNTWXB78E/" target="_blank" rel="noopener">@tacoflyco</a>, <a href="https://www.instagram.com/tacoflyco/reel/DhWNMzluECq/" target="_blank" rel="noopener">@tacoflyco Dec 24</a></td>
 </tr>
 <tr>
-<td data-label="Location">Lower Sacramento, directly beneath the Union Pacific Redding Trestle, Redding</td>
-<td data-label="Post date">Dec 14, 2026</td>
-<td data-label="Conditions">Two guides with clients landed two wild rainbows drifting the run under the trestle. Clear water, sunny, light wind.</td>
-<td data-label="Flies and tackle">Indicator nymph rig with a pink indicator, single-hand rods, Clackacraft drift boat</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Union+Pacific+Redding+Trestle&amp;ll=40.5940,-122.4005" target="_blank" rel="noopener">UP Redding Trestle</a></td>
-<td data-label="Pin">Named</td>
-<td data-label="Post"><a href="https://www.instagram.com/norcaltroutbum/reel/Dg9XDmgAGdW/" target="_blank" rel="noopener">@norcaltroutbum</a></td>
+<td>Lower Sacramento, directly beneath the Union Pacific Redding Trestle, Redding</td>
+<td>Dec 14, 2026</td>
+<td>Two guides with clients landed two wild rainbows drifting the run under the trestle. Clear water, sunny, light wind.</td>
+<td>Indicator nymph rig with a pink indicator, single-hand rods, Clackacraft drift boat</td>
+<td><a href="https://maps.apple.com/?q=Union+Pacific+Redding+Trestle&amp;ll=40.5940,-122.4005" target="_blank" rel="noopener">UP Redding Trestle</a></td>
+<td>Named</td>
+<td><a href="https://www.instagram.com/norcaltroutbum/reel/Dg9XDmgAGdW/" target="_blank" rel="noopener">@norcaltroutbum</a></td>
 </tr>
 <tr>
-<td data-label="Location">Lower Sacramento, Redding</td>
-<td data-label="Post date">Dec 11, 2026</td>
-<td data-label="Conditions">Fishing “wonderful” with the river almost empty of other boats. Big, colored-up wild rainbow from the drift boat.</td>
-<td data-label="Flies and tackle">Redington gear, drift boat</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Posse+Grounds+Redding&amp;ll=40.5927,-122.3925" target="_blank" rel="noopener">Posse Grounds</a></td>
-<td data-label="Pin">Guessed</td>
-<td data-label="Post"><a href="https://www.instagram.com/tacoflyco/p/Dgz1uesmocc/" target="_blank" rel="noopener">@tacoflyco</a></td>
+<td>Lower Sacramento, Redding</td>
+<td>Dec 11, 2026</td>
+<td>Fishing “wonderful” with the river almost empty of other boats. Big, colored-up wild rainbow from the drift boat.</td>
+<td>Redington gear, drift boat</td>
+<td><a href="https://maps.apple.com/?q=Posse+Grounds+Redding&amp;ll=40.5927,-122.3925" target="_blank" rel="noopener">Posse Grounds</a></td>
+<td>Guessed</td>
+<td><a href="https://www.instagram.com/tacoflyco/p/Dgz1uesmocc/" target="_blank" rel="noopener">@tacoflyco</a></td>
 </tr>
 <tr>
-<td data-label="Location">Lower Sacramento, Redding</td>
-<td data-label="Post date">Dec 10, 2026</td>
-<td data-label="Conditions">Underwater clip of a stonefly nymph swimming in the current, a sign stones are active.</td>
-<td data-label="Flies and tackle">Stonefly nymphs such as Pat’s Rubberlegs</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Posse+Grounds+Redding&amp;ll=40.5927,-122.3925" target="_blank" rel="noopener">Posse Grounds</a></td>
-<td data-label="Pin">Guessed</td>
-<td data-label="Post"><a href="https://www.youtube.com/watch?v=9WVecrHid7I" target="_blank" rel="noopener">MoJoBella Fly Fishing on YouTube</a></td>
+<td>Lower Sacramento, Redding</td>
+<td>Dec 10, 2026</td>
+<td>Underwater clip of a stonefly nymph swimming in the current, a sign stones are active.</td>
+<td>Stonefly nymphs such as Pat’s Rubberlegs</td>
+<td><a href="https://maps.apple.com/?q=Posse+Grounds+Redding&amp;ll=40.5927,-122.3925" target="_blank" rel="noopener">Posse Grounds</a></td>
+<td>Guessed</td>
+<td><a href="https://www.youtube.com/watch?v=9WVecrHid7I" target="_blank" rel="noopener">MoJoBella Fly Fishing on YouTube</a></td>
 </tr>
 <tr>
-<td data-label="Location">Trinity River (photos) and Lower Sac float</td>
-<td data-label="Post date">Dec 14, 2026</td>
-<td data-label="Conditions">Two-day float on both rivers. Three bright steelhead from cobble riffles and a wide glide on the Trinity.</td>
-<td data-label="Flies and tackle">Not in post</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Junction+City+Trinity+River&amp;ll=40.7307,-123.0567" target="_blank" rel="noopener">Junction City</a></td>
-<td data-label="Pin">Guessed</td>
-<td data-label="Post"><a href="https://www.instagram.com/tacoflyco/p/Dg7v2EuJTQf/" target="_blank" rel="noopener">@tacoflyco</a></td>
+<td>Trinity River (photos) and Lower Sac float</td>
+<td>Dec 14, 2026</td>
+<td>Two-day float on both rivers. Three bright steelhead from cobble riffles and a wide glide on the Trinity.</td>
+<td>Not in post</td>
+<td><a href="https://maps.apple.com/?q=Junction+City+Trinity+River&amp;ll=40.7307,-123.0567" target="_blank" rel="noopener">Junction City</a></td>
+<td>Guessed</td>
+<td><a href="https://www.instagram.com/tacoflyco/p/Dg7v2EuJTQf/" target="_blank" rel="noopener">@tacoflyco</a></td>
 </tr>
 <tr>
-<td data-label="Location">Rubicon arm, below Ralston Afterbay (Oxbow) dam</td>
-<td data-label="Post date">Dec 13, 2026</td>
-<td data-label="Conditions">Foggy, cold day with burned forest on the slopes. Rainbows landed below a tall concrete dam; a brown of about 30 inches was lost.</td>
-<td data-label="Flies and tackle">Spinning rod, small pink trout minnow plug</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Ralston+Afterbay+Dam&amp;ll=39.0020,-120.7440" target="_blank" rel="noopener">Ralston Afterbay Dam</a></td>
-<td data-label="Pin">Guessed</td>
-<td data-label="Post"><a href="https://www.tiktok.com/@m.m_fishing/video/7718633665923714318" target="_blank" rel="noopener">@m.m_fishing on TikTok</a></td>
+<td>Rubicon arm, below Ralston Afterbay (Oxbow) dam</td>
+<td>Dec 13, 2026</td>
+<td>Foggy, cold day with burned forest on the slopes. Rainbows landed below a tall concrete dam; a brown of about 30 inches was lost.</td>
+<td>Spinning rod, small pink trout minnow plug</td>
+<td><a href="https://maps.apple.com/?q=Ralston+Afterbay+Dam&amp;ll=39.0020,-120.7440" target="_blank" rel="noopener">Ralston Afterbay Dam</a></td>
+<td>Guessed</td>
+<td><a href="https://www.tiktok.com/@m.m_fishing/video/7718633665923714318" target="_blank" rel="noopener">@m.m_fishing on TikTok</a></td>
 </tr>
 <tr>
-<td data-label="Location">Sacramento River off Riverbank Marina, Garden Highway, Sacramento, just above the American River mouth</td>
-<td data-label="Post date">Dec 12, 2026</td>
-<td data-label="Conditions">King salmon caught by boat. Salmon season on this stretch closed after Dec 16, so treat it as a spot for next season.</td>
-<td data-label="Flies and tackle">Salmon gear from a boat</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Riverbank+Marina+Sacramento&amp;ll=38.6030,-121.5170" target="_blank" rel="noopener">Riverbank Marina</a></td>
-<td data-label="Pin">Named</td>
-<td data-label="Post"><a href="https://www.youtube.com/watch?v=a1vRzbVSz-w" target="_blank" rel="noopener">Outdoors with Leo on YouTube</a></td>
+<td>Sacramento River off Riverbank Marina, Garden Highway, Sacramento, just above the American River mouth</td>
+<td>Dec 12, 2026</td>
+<td>King salmon caught by boat. Salmon season on this stretch closed after Dec 16, so treat it as a spot for next season.</td>
+<td>Salmon gear from a boat</td>
+<td><a href="https://maps.apple.com/?q=Riverbank+Marina+Sacramento&amp;ll=38.6030,-121.5170" target="_blank" rel="noopener">Riverbank Marina</a></td>
+<td>Named</td>
+<td><a href="https://www.youtube.com/watch?v=a1vRzbVSz-w" target="_blank" rel="noopener">Outdoors with Leo on YouTube</a></td>
 </tr>
 <tr>
-<td data-label="Location">Barge Canal Recreation Access, West Sacramento, on the bank trail to the right</td>
-<td data-label="Post date">Dec 12, 2026</td>
-<td data-label="Conditions">Salmon seen in the canal; a small striper landed. Check CDFW rules before targeting salmon here, since the nearby Sacramento River closed to salmon after Dec 16.</td>
-<td data-label="Flies and tackle">Bank gear; lure not shown</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Barge+Canal+Recreation+Access&amp;ll=38.5615,-121.5318" target="_blank" rel="noopener">Barge Canal Access</a></td>
-<td data-label="Pin">Named</td>
-<td data-label="Post"><a href="https://www.tiktok.com/@nutty4nature/video/7718311268272196895" target="_blank" rel="noopener">@nutty4nature on TikTok</a></td>
+<td>Barge Canal Recreation Access, West Sacramento, on the bank trail to the right</td>
+<td>Dec 12, 2026</td>
+<td>Salmon seen in the canal; a small striper landed. Check CDFW rules before targeting salmon here, since the nearby Sacramento River closed to salmon after Dec 16.</td>
+<td>Bank gear; lure not shown</td>
+<td><a href="https://maps.apple.com/?q=Barge+Canal+Recreation+Access&amp;ll=38.5615,-121.5318" target="_blank" rel="noopener">Barge Canal Access</a></td>
+<td>Named</td>
+<td><a href="https://www.tiktok.com/@nutty4nature/video/7718311268272196895" target="_blank" rel="noopener">@nutty4nature on TikTok</a></td>
 </tr>
 <tr>
-<td data-label="Location">Trinity River</td>
-<td data-label="Post date">Dec 9, 2026</td>
-<td data-label="Conditions">Guided drift boat trip for steelhead in low, clear, cold water on a calm bend with a gravel bar and downed wood.</td>
-<td data-label="Flies and tackle">Fly rods, indicator rigs</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Junction+City+Trinity+River&amp;ll=40.7307,-123.0567" target="_blank" rel="noopener">Junction City</a></td>
-<td data-label="Pin">Guessed</td>
-<td data-label="Post"><a href="https://www.youtube.com/watch?v=-_-SQrj3z4o" target="_blank" rel="noopener">NorCal Fishing Guides on YouTube</a></td>
+<td>Trinity River</td>
+<td>Dec 9, 2026</td>
+<td>Guided drift boat trip for steelhead in low, clear, cold water on a calm bend with a gravel bar and downed wood.</td>
+<td>Fly rods, indicator rigs</td>
+<td><a href="https://maps.apple.com/?q=Junction+City+Trinity+River&amp;ll=40.7307,-123.0567" target="_blank" rel="noopener">Junction City</a></td>
+<td>Guessed</td>
+<td><a href="https://www.youtube.com/watch?v=-_-SQrj3z4o" target="_blank" rel="noopener">NorCal Fishing Guides on YouTube</a></td>
 </tr>
 <tr>
-<td data-label="Location">Trinity River</td>
-<td data-label="Post date">Dec 8, 2026</td>
-<td data-label="Conditions">Client landed a bright buck steelhead and several more fish after losing a big hen.</td>
-<td data-label="Flies and tackle">Redington gear</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Junction+City+Trinity+River&amp;ll=40.7307,-123.0567" target="_blank" rel="noopener">Junction City</a></td>
-<td data-label="Pin">Guessed</td>
-<td data-label="Post"><a href="https://www.instagram.com/tacoflyco/p/DgsNGgZFFMj/" target="_blank" rel="noopener">@tacoflyco</a></td>
+<td>Trinity River</td>
+<td>Dec 8, 2026</td>
+<td>Client landed a bright buck steelhead and several more fish after losing a big hen.</td>
+<td>Redington gear</td>
+<td><a href="https://maps.apple.com/?q=Junction+City+Trinity+River&amp;ll=40.7307,-123.0567" target="_blank" rel="noopener">Junction City</a></td>
+<td>Guessed</td>
+<td><a href="https://www.instagram.com/tacoflyco/p/DgsNGgZFFMj/" target="_blank" rel="noopener">@tacoflyco</a></td>
 </tr>
 <tr>
-<td data-label="Location">Trinity River</td>
-<td data-label="Post date">Dec 3, 2026</td>
-<td data-label="Conditions">A 30-inch buck steelhead on the swing from a drift boat. Low, clear water.</td>
-<td data-label="Flies and tackle">Redington Hydrogen 4 wt trout Spey rod, swung fly</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Junction+City+Trinity+River&amp;ll=40.7307,-123.0567" target="_blank" rel="noopener">Junction City</a></td>
-<td data-label="Pin">Guessed</td>
-<td data-label="Post"><a href="https://www.tiktok.com/@confluenceoutfitters/video/7714890912270273805" target="_blank" rel="noopener">@confluenceoutfitters on TikTok</a></td>
+<td>Trinity River</td>
+<td>Dec 3, 2026</td>
+<td>A 30-inch buck steelhead on the swing from a drift boat. Low, clear water.</td>
+<td>Redington Hydrogen 4 wt trout Spey rod, swung fly</td>
+<td><a href="https://maps.apple.com/?q=Junction+City+Trinity+River&amp;ll=40.7307,-123.0567" target="_blank" rel="noopener">Junction City</a></td>
+<td>Guessed</td>
+<td><a href="https://www.tiktok.com/@confluenceoutfitters/video/7714890912270273805" target="_blank" rel="noopener">@confluenceoutfitters on TikTok</a></td>
 </tr>
 <tr>
-<td data-label="Location">Lower Sacramento, south bank just upstream of the Sundial Bridge, Redding</td>
-<td data-label="Post date">Dec 3, 2026</td>
-<td data-label="Conditions">Wade-fishing livestream for steelhead. Clear water, sunny. The post doesn’t say what was caught.</td>
-<td data-label="Flies and tackle">Fly rod; flies not stated</td>
-<td data-label="Map"><a href="https://maps.apple.com/?q=Sundial+Bridge+Redding&amp;ll=40.5919,-122.3786" target="_blank" rel="noopener">Sundial Bridge</a></td>
-<td data-label="Pin">Named</td>
-<td data-label="Post"><a href="https://www.youtube.com/watch?v=ZbjhwHaB8fU" target="_blank" rel="noopener">RCGHookandHunt on YouTube</a></td>
+<td>Lower Sacramento, south bank just upstream of the Sundial Bridge, Redding</td>
+<td>Dec 3, 2026</td>
+<td>Wade-fishing livestream for steelhead. Clear water, sunny. The post doesn’t say what was caught.</td>
+<td>Fly rod; flies not stated</td>
+<td><a href="https://maps.apple.com/?q=Sundial+Bridge+Redding&amp;ll=40.5919,-122.3786" target="_blank" rel="noopener">Sundial Bridge</a></td>
+<td>Named</td>
+<td><a href="https://www.youtube.com/watch?v=ZbjhwHaB8fU" target="_blank" rel="noopener">RCGHookandHunt on YouTube</a></td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Checked with no usable trout or steelhead report this month: @sonoraflyco (gear posts only), @flyfishingspecialties (gear post), and the TikTok tags #norcalsteelhead, #norcalflyfishing, #californiaflyfishing, #yubariver and #lowersac. Confluence’s Dec 7 and Dec 9 posts were about the Rogue in Oregon, so they’re left off.</p>
 <p>On YouTube, Trout OPS’s Nov 30 Lower Yuba video is left off because the footage is from summer. Other recent steelhead videos turned out to be from Oregon, Washington or the Great Lakes.</p>
 <h2>Notes on the pins</h2>
@@ -378,41 +421,104 @@ footer{max-width:1200px;margin:2rem auto;padding:1rem 1.2rem;color:var(--muted);
 <li><a href="https://tacoflyco.com/news/trinity-river-winter-steelhead-fishing-report-december-6-18/" target="_blank" rel="noopener">Taco Fly Co: Trinity winter steelhead report, Dec 6 to 18</a> (posted Dec 21, 2026)</li>
 <li><a href="https://fishingthenorthcoast.com/2026/12/24/smith-river-offers-the-best-bet-for-holiday-steelhead/" target="_blank" rel="noopener">Fishing the North Coast, Dec 24, 2026</a></li>
 <li>Salmon season: <a href="https://www.silverruntackle.com/salmon-fishing/sacramento-2026" target="_blank" rel="noopener">2026 dates by river section</a>, <a href="https://kymkemp.com/2026/05/13/chinook-salmon-under-water-cdfw-photo-chinook-fishing-to-reopen-on-klamath-trinity-and-sacramento-rivers-after-3-year-closure/" target="_blank" rel="noopener">2026 limits</a>, and a <a href="https://www.justinthompsonfishing.com/fishing-reports/sacramento-fishing-report-11272026" target="_blank" rel="noopener">Redding guide confirming the Dec 31 close</a></li>
-</ul>
-</main>
-<footer>Header image: Steelhead photo by Oregon State University, <a href="https://commons.wikimedia.org/wiki/File:Steelhead_(24354769644).jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a>. Compiled from public fly shop, guide, charter and social media reports. Map pins are approximate public access points, not exact holes. Check CDFW regulations and closures before you go.</footer>
+</ul></div></noscript>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-const SPOTS = [{"lat": 40.4874, "lng": -124.1003, "title": "Main Eel near Scotia, Humboldt", "group": 0, "fields": [["Report date", "Dec 24, 2026"], ["Conditions", "2,300 cfs and fishable on Dec 24, but forecast to blow out: about 25,000 cfs Sunday and 85,000 cfs Tuesday. Needs about two weeks of dry weather to fish again. The main Eel from the South Fork up to Cape Horn Dam stays closed until Jan 1."], ["Flies and tackle", "Not in report"], ["Pin", "Guessed"], ["Source", "Fishing the North Coast"]], "url": "https://maps.apple.com/?q=Eel+River+Scotia&ll=40.4874,-124.1003"}, {"lat": 40.5927, "lng": -122.3925, "title": "Lower Sacramento below Keswick, Redding", "group": 0, "fields": [["Report date", "Dec 20, 2026"], ["Conditions", "5,400 cfs at Bend Bridge and clear on Dec 20; about 3,100 to 3,170 cfs out of Keswick earlier in the month. Streamers and Poachers 7 to 10 AM, then BWOs and midges 10 AM to 1 PM. Trout still on eggs. Heavy rain is due Sunday, Dec 27, so fish it before the storm and expect color after."], ["Flies and tackle", "Egan\u2019s Poacher #12, Sparkle Minnow Sculpin #6, Juju Baetis #22, black Zebra Midge #20, Frenchie Jig #12, #22 BWO dries. Also Sweet Pea, RP\u2019s Point Fly, Rubberlegs, Olive Hotspot and egg patterns. Dry-dropper: Chubby with two tungsten nymphs"], ["Pin", "Guessed"], ["Source", "Fly Fish Food, The Fly Shop, Lost Coast"]], "url": "https://maps.apple.com/?q=Posse+Grounds+Redding&ll=40.5927,-122.3925"}, {"lat": 40.2631, "lng": -122.223, "title": "Sacramento River salmon, Cottonwood to Red Bluff", "group": 0, "fields": [["Report date", "Dec 1 to 19, 2026"], ["Conditions", "Late-fall king salmon. Three guides reported fresh fish: bright kings between Cottonwood and Red Bluff on Dec 1, fish showing from Redding down to Red Bluff on Dec 15, and great fishing at Red Bluff on Dec 19. Salmon season from the Deschutes Road bridge to Woodson Bridge ends Dec 31; the limit is 2 a day, 4 in possession. Check CDFW rules before you go, and expect high, colored water after the storm."], ["Flies and tackle", "Salmon tackle not in reports"], ["Pin", "Guessed"], ["Source", "Northern California Guide Service, Justin Thompson, Fryesfishing"]], "url": "https://maps.apple.com/?q=Bend+Bridge+Park+Red+Bluff&ll=40.2631,-122.2230"}, {"lat": 40.7307, "lng": -123.0567, "title": "Trinity River, Lewiston to Pigeon Point", "group": 0, "fields": [["Report date", "Dec 12 to 21, 2026"], ["Conditions", "About 300 cfs, low and clear. Bites sparse and fish not aggressive; they hold in the heads of runs, slow water and back eddies, with a decent number around Junction City. Grabs pick up after lunch as the day warms. The weekend storm should bring fresh fish along with higher, colored water."], ["Flies and tackle", "TB Golden Stone, Pat\u2019s Rubberlegs, jigged Pheasant Tail, Frenchie, #16 Olive Hot Spot, eggs. Swing: Ho-bo Spey, Beaded Assassin, Brett\u2019s Klamath Skater. Smaller flies have worked better, and a midge hatch produced bites"], ["Pin", "Named"], ["Source", "Taco Fly Co, The Fly Shop, Confluence"]], "url": "https://maps.apple.com/?q=Junction+City+Trinity+River&ll=40.7307,-123.0567"}, {"lat": 41.0168, "lng": -121.9097, "title": "Pit River, Pit 3 and Pit 5 (Big Bend)", "group": 0, "fields": [["Report date", "Dec 12, 2026"], ["Conditions", "Rated good. Midges and BWOs. Flows can rise without notice, so leave when the river comes up. Euro rod and wading staff advised."], ["Flies and tackle", "Perdigons, Hotspots, Pat\u2019s Brown Rubberleg #6-8, Flashback Pheasant Tail #14-16, Zebra Midge #18, crayfish patterns, Zack\u2019s Swimming Leech #8"], ["Pin", "Guessed"], ["Source", "The Fly Shop"]], "url": "https://maps.apple.com/?q=Big+Bend+Pit+River&ll=41.0168,-121.9097"}, {"lat": 41.2083, "lng": -122.2717, "title": "Upper Sacramento, Dunsmuir area", "group": 0, "fields": [["Report date", "Dec 12, 2026"], ["Conditions", "Rated fair. Water in the low 40s \u00b0F, so fish the warm midday hours."], ["Flies and tackle", "BP Weiss, Olive Hotspot, olive #18 S&M, black #18-20 Zebra Midge, Rubberlegs; #18-20 Adams and BWO dries"], ["Pin", "Guessed"], ["Source", "The Fly Shop"]], "url": "https://maps.apple.com/?q=Dunsmuir+Upper+Sacramento+River&ll=41.2083,-122.2717"}, {"lat": 38.6371, "lng": -121.2364, "title": "American River, Upper Sunrise to Sailor Bar", "group": 0, "fields": [["Report date", "Dec 9, 2026"], ["Conditions", "1,220 cfs, 52-53 \u00b0F. Guide is gearing up for the Jan 1 steelhead opener; best swing water that week is Upper Sunrise down to Sailor Bar, in the tailouts."], ["Flies and tackle", "8-10mm eggs, Psycho Prince, Copper John, flesh flies, intruders, blue and black Hoh Bo Spey in clear water. 7-8 wt switch rod, 2X or heavier"], ["Pin", "Named"], ["Source", "Fly Fishing Specialties"]], "url": "https://maps.apple.com/?q=Sailor+Bar+American+River&ll=38.6371,-121.2364"}, {"lat": 39.2192, "lng": -121.2963, "title": "Lower Yuba, Parks Bar area", "group": 0, "fields": [["Report date", "Dec 8, 2026"], ["Conditions", "About 850 cfs, slate-green tint. Good fishing with multiple doubles and some dry fly action. In November, salmon redds ran from the bridge down to Daguerre, and trout are still on eggs."], ["Flies and tackle", "Dead egg plus two bugs: small perdigons, Hot Spots, Sweet Peas, Birds Nest. Dries: small BWO, Parachute Adams, PMD, crippled caddis"], ["Pin", "Guessed"], ["Source", "Fly Fishing Specialties"]], "url": "https://maps.apple.com/?q=Parks+Bar+Yuba+River&ll=39.2192,-121.2963"}, {"lat": 41.115, "lng": -122.1, "title": "Lower McCloud", "group": 0, "fields": [["Report date", "Nov 17, 2026"], ["Conditions", "200 cfs release, very clear. Browns spawning, BWOs and caddis hatching. Older report."], ["Flies and tackle", "October Caddis dry, Rubberlegs, Tungsten October Pupa, Olive Hotspot, Duracell, Sweet Pea, Copper John"], ["Pin", "Guessed"], ["Source", "The Fly Shop"]], "url": "https://maps.apple.com/?q=Ah-Di-Na+McCloud+River&ll=41.1150,-122.1000"}, {"lat": 39.5166, "lng": -121.5605, "title": "Feather River low flow section, Oroville", "group": 0, "fields": [["Report date", "Nov 15, 2026"], ["Conditions", "Steelheading sluggish; guides waiting on rain. Older report."], ["Flies and tackle", "Not in report"], ["Pin", "Guessed"], ["Source", "Confluence Outfitters"]], "url": "https://maps.apple.com/?q=Bedrock+Park+Oroville&ll=39.5166,-121.5605"}, {"lat": 40.9372, "lng": -121.5503, "title": "Hat Creek, Powerhouse riffle", "group": 0, "fields": [["Report date", "Nov 11, 2026"], ["Conditions", "Good Baetis hatches and small black stoneflies. Browns spawning in the Powerhouse riffle, so watch for redds. Older report."], ["Flies and tackle", "Dry-dropper rigs, Weiss BP, Firefly, Olive Hotspot, Sweet Pea, Zebra Midge, #18-22 Adams and Baetis dries"], ["Pin", "Named"], ["Source", "The Fly Shop"]], "url": "https://maps.apple.com/?q=Hat+Creek+Powerhouse+2&ll=40.9372,-121.5503"}, {"lat": 38.4408, "lng": -120.505, "title": "Pool below Tiger Creek Afterbay Dam, North Fork Mokelumne near Pioneer", "group": 1, "fields": [["Post date", "Dec 27, 2026"], ["Conditions", "Low, clear water with the dam releasing, overcast with rain on the way. One nice wild brown trout landed. Access is partly closed by construction and drops about 100 feet down a steep bank. This is the southeast edge of the area."], ["Flies and tackle", "Fly rod and small lures (Kastmaster)"], ["Pin", "Named"], ["Post", "Searching for Wild Brown Trout on YouTube"]], "url": "https://maps.apple.com/?q=Tiger+Creek+Afterbay+Dam&ll=38.4408,-120.5050"}, {"lat": 38.696, "lng": -121.148, "title": "Folsom Lake, rocky shoreline; the exact bank isn\u2019t shown", "group": 1, "fields": [["Post date", "Dec 23, 2026"], ["Conditions", "Landlocked king salmon caught from shore."], ["Flies and tackle", "Trout Candy spoons, barbless hooks"], ["Pin", "Guessed"], ["Post", "@clicliorwuttt on TikTok"]], "url": "https://maps.apple.com/?q=Folsom+Point&ll=38.6960,-121.1480"}, {"lat": 40.7096, "lng": -122.8053, "title": "Trinity River near Lewiston", "group": 1, "fields": [["Post date", "Dec 19 to 24, 2026"], ["Conditions", "Several big steelhead landed on guided floats, on mornings as cold as 27 \u00b0F. The guide\u2019s Dec 24 post shows the river forecast to jump with the weekend storm."], ["Flies and tackle", "Indicator nymph rigs, 9'6\" 6 wt, line sized down to 6 lb fluorocarbon"], ["Pin", "Guessed"], ["Post", "@cellarrat, @tacoflyco, @tacoflyco Dec 24"]], "url": "https://maps.apple.com/?q=Old+Lewiston+Bridge&ll=40.7096,-122.8053"}, {"lat": 40.594, "lng": -122.4005, "title": "Lower Sacramento, directly beneath the Union Pacific Redding Trestle, Redding", "group": 1, "fields": [["Post date", "Dec 14, 2026"], ["Conditions", "Two guides with clients landed two wild rainbows drifting the run under the trestle. Clear water, sunny, light wind."], ["Flies and tackle", "Indicator nymph rig with a pink indicator, single-hand rods, Clackacraft drift boat"], ["Pin", "Named"], ["Post", "@norcaltroutbum"]], "url": "https://maps.apple.com/?q=Union+Pacific+Redding+Trestle&ll=40.5940,-122.4005"}, {"lat": 40.5927, "lng": -122.3925, "title": "Lower Sacramento, Redding", "group": 1, "fields": [["Post date", "Dec 11, 2026"], ["Conditions", "Fishing \u201cwonderful\u201d with the river almost empty of other boats. Big, colored-up wild rainbow from the drift boat."], ["Flies and tackle", "Redington gear, drift boat"], ["Pin", "Guessed"], ["Post", "@tacoflyco"]], "url": "https://maps.apple.com/?q=Posse+Grounds+Redding&ll=40.5927,-122.3925"}, {"lat": 40.5927, "lng": -122.3925, "title": "Lower Sacramento, Redding", "group": 1, "fields": [["Post date", "Dec 10, 2026"], ["Conditions", "Underwater clip of a stonefly nymph swimming in the current, a sign stones are active."], ["Flies and tackle", "Stonefly nymphs such as Pat\u2019s Rubberlegs"], ["Pin", "Guessed"], ["Post", "MoJoBella Fly Fishing on YouTube"]], "url": "https://maps.apple.com/?q=Posse+Grounds+Redding&ll=40.5927,-122.3925"}, {"lat": 40.7307, "lng": -123.0567, "title": "Trinity River (photos) and Lower Sac float", "group": 1, "fields": [["Post date", "Dec 14, 2026"], ["Conditions", "Two-day float on both rivers. Three bright steelhead from cobble riffles and a wide glide on the Trinity."], ["Flies and tackle", "Not in post"], ["Pin", "Guessed"], ["Post", "@tacoflyco"]], "url": "https://maps.apple.com/?q=Junction+City+Trinity+River&ll=40.7307,-123.0567"}, {"lat": 39.002, "lng": -120.744, "title": "Rubicon arm, below Ralston Afterbay (Oxbow) dam", "group": 1, "fields": [["Post date", "Dec 13, 2026"], ["Conditions", "Foggy, cold day with burned forest on the slopes. Rainbows landed below a tall concrete dam; a brown of about 30 inches was lost."], ["Flies and tackle", "Spinning rod, small pink trout minnow plug"], ["Pin", "Guessed"], ["Post", "@m.m_fishing on TikTok"]], "url": "https://maps.apple.com/?q=Ralston+Afterbay+Dam&ll=39.0020,-120.7440"}, {"lat": 38.603, "lng": -121.517, "title": "Sacramento River off Riverbank Marina, Garden Highway, Sacramento, just above the American River mouth", "group": 1, "fields": [["Post date", "Dec 12, 2026"], ["Conditions", "King salmon caught by boat. Salmon season on this stretch closed after Dec 16, so treat it as a spot for next season."], ["Flies and tackle", "Salmon gear from a boat"], ["Pin", "Named"], ["Post", "Outdoors with Leo on YouTube"]], "url": "https://maps.apple.com/?q=Riverbank+Marina+Sacramento&ll=38.6030,-121.5170"}, {"lat": 38.5615, "lng": -121.5318, "title": "Barge Canal Recreation Access, West Sacramento, on the bank trail to the right", "group": 1, "fields": [["Post date", "Dec 12, 2026"], ["Conditions", "Salmon seen in the canal; a small striper landed. Check CDFW rules before targeting salmon here, since the nearby Sacramento River closed to salmon after Dec 16."], ["Flies and tackle", "Bank gear; lure not shown"], ["Pin", "Named"], ["Post", "@nutty4nature on TikTok"]], "url": "https://maps.apple.com/?q=Barge+Canal+Recreation+Access&ll=38.5615,-121.5318"}, {"lat": 40.7307, "lng": -123.0567, "title": "Trinity River", "group": 1, "fields": [["Post date", "Dec 9, 2026"], ["Conditions", "Guided drift boat trip for steelhead in low, clear, cold water on a calm bend with a gravel bar and downed wood."], ["Flies and tackle", "Fly rods, indicator rigs"], ["Pin", "Guessed"], ["Post", "NorCal Fishing Guides on YouTube"]], "url": "https://maps.apple.com/?q=Junction+City+Trinity+River&ll=40.7307,-123.0567"}, {"lat": 40.7307, "lng": -123.0567, "title": "Trinity River", "group": 1, "fields": [["Post date", "Dec 8, 2026"], ["Conditions", "Client landed a bright buck steelhead and several more fish after losing a big hen."], ["Flies and tackle", "Redington gear"], ["Pin", "Guessed"], ["Post", "@tacoflyco"]], "url": "https://maps.apple.com/?q=Junction+City+Trinity+River&ll=40.7307,-123.0567"}, {"lat": 40.7307, "lng": -123.0567, "title": "Trinity River", "group": 1, "fields": [["Post date", "Dec 3, 2026"], ["Conditions", "A 30-inch buck steelhead on the swing from a drift boat. Low, clear water."], ["Flies and tackle", "Redington Hydrogen 4 wt trout Spey rod, swung fly"], ["Pin", "Guessed"], ["Post", "@confluenceoutfitters on TikTok"]], "url": "https://maps.apple.com/?q=Junction+City+Trinity+River&ll=40.7307,-123.0567"}, {"lat": 40.5919, "lng": -122.3786, "title": "Lower Sacramento, south bank just upstream of the Sundial Bridge, Redding", "group": 1, "fields": [["Post date", "Dec 3, 2026"], ["Conditions", "Wade-fishing livestream for steelhead. Clear water, sunny. The post doesn\u2019t say what was caught."], ["Flies and tackle", "Fly rod; flies not stated"], ["Pin", "Named"], ["Post", "RCGHookandHunt on YouTube"]], "url": "https://maps.apple.com/?q=Sundial+Bridge+Redding&ll=40.5919,-122.3786"}];
-const GROUPS = ["Shop and guide reports", "From Instagram, TikTok and YouTube"];
+const RIVERS = [{"id": "lower-sac", "name": "Lower Sacramento", "short": "Lower Sac", "shop": [{"title": "Lower Sacramento below Keswick, Redding", "place": "Below Keswick, Redding", "text": "5,400 cfs at Bend Bridge and clear on Dec 20; about 3,100 to 3,170 cfs out of Keswick earlier in the month. Streamers and Poachers 7 to 10 AM, then BWOs and midges 10 AM to 1 PM. Trout still on eggs. Heavy rain is due Sunday, Dec 27, so fish it before the storm and expect color after.", "date": "Dec 20", "flies": [["", [["Egan’s Poacher", "#12"], ["Sparkle Minnow Sculpin", "#6"], ["Juju Baetis", "#22"], ["Black Zebra Midge", "#20"], ["Frenchie Jig", "#12"], ["BWO dries", "#22"], ["Sweet Pea", ""], ["RP’s Point Fly", ""], ["Rubberlegs", ""], ["Olive Hotspot", ""], ["Egg patterns", ""]]]], "notes": ["Dry-dropper: Chubby with two tungsten nymphs"], "tackle": "Egan’s Poacher #12, Sparkle Minnow Sculpin #6, Juju Baetis #22, black Zebra Midge #20, Frenchie Jig #12, #22 BWO dries. Also Sweet Pea, RP’s Point Fly, Rubberlegs, Olive Hotspot and egg patterns. Dry-dropper: Chubby with two tungsten nymphs", "links": [["Fly Fish Food", "https://www.flyfishfood.com/blogs/fly-fishing-reports/sacramento-river"], ["The Fly Shop", "https://www.theflyshop.com/streamreport.html"], ["Lost Coast", "https://www.lostcoastoutfitters.com/blogs/fishing-report/lower-sac-trinity-river-fly-fishing-report-1"]], "pin": "Guessed", "map": ["Posse Grounds", "https://maps.apple.com/?q=Posse+Grounds+Redding&ll=40.5927,-122.3925"], "ll": [40.5927, -122.3925]}], "posts": [{"title": "Lower Sacramento, directly beneath the Union Pacific Redding Trestle, Redding", "place": "Directly beneath the Union Pacific Redding Trestle, Redding", "text": "Two guides with clients landed two wild rainbows drifting the run under the trestle. Clear water, sunny, light wind.", "date": "Dec 14", "flies": [], "notes": [], "tackle": "Indicator nymph rig with a pink indicator, single-hand rods, Clackacraft drift boat", "links": [["@norcaltroutbum", "https://www.instagram.com/norcaltroutbum/reel/Dg9XDmgAGdW/"]], "pin": "Named", "map": ["UP Redding Trestle", "https://maps.apple.com/?q=Union+Pacific+Redding+Trestle&ll=40.5940,-122.4005"], "ll": [40.594, -122.4005]}, {"title": "Lower Sacramento, Redding", "place": "Redding", "text": "Fishing “wonderful” with the river almost empty of other boats. Big, colored-up wild rainbow from the drift boat.", "date": "Dec 11", "flies": [], "notes": [], "tackle": "Redington gear, drift boat", "links": [["@tacoflyco", "https://www.instagram.com/tacoflyco/p/Dgz1uesmocc/"]], "pin": "Guessed", "map": ["Posse Grounds", "https://maps.apple.com/?q=Posse+Grounds+Redding&ll=40.5927,-122.3925"], "ll": [40.5927, -122.3925]}, {"title": "Lower Sacramento, Redding", "place": "Redding", "text": "Underwater clip of a stonefly nymph swimming in the current, a sign stones are active.", "date": "Dec 10", "flies": [], "notes": [], "tackle": "Stonefly nymphs such as Pat’s Rubberlegs", "links": [["MoJoBella Fly Fishing on YouTube", "https://www.youtube.com/watch?v=9WVecrHid7I"]], "pin": "Guessed", "map": ["Posse Grounds", "https://maps.apple.com/?q=Posse+Grounds+Redding&ll=40.5927,-122.3925"], "ll": [40.5927, -122.3925]}, {"title": "Lower Sacramento, south bank just upstream of the Sundial Bridge, Redding", "place": "South bank just upstream of the Sundial Bridge, Redding", "text": "Wade-fishing livestream for steelhead. Clear water, sunny. The post doesn’t say what was caught.", "date": "Dec 3", "flies": [], "notes": [], "tackle": "Fly rod; flies not stated", "links": [["RCGHookandHunt on YouTube", "https://www.youtube.com/watch?v=ZbjhwHaB8fU"]], "pin": "Named", "map": ["Sundial Bridge", "https://maps.apple.com/?q=Sundial+Bridge+Redding&ll=40.5919,-122.3786"], "ll": [40.5919, -122.3786]}], "group": "well", "rate": "Fishing well", "place": "Below Keswick, Redding", "date": "Dec 20", "line": "Streamers and Poachers 7 to 10 AM, then BWOs and midges 10 AM to 1 PM.", "flow": "5,400 cfs"}, {"id": "yuba", "name": "Lower Yuba", "short": "Yuba", "shop": [{"title": "Lower Yuba, Parks Bar area", "place": "Parks Bar area", "text": "About 850 cfs, slate-green tint. Good fishing with multiple doubles and some dry fly action. In November, salmon redds ran from the bridge down to Daguerre, and trout are still on eggs.", "date": "Dec 8", "flies": [["Dead egg plus two bugs", [["Small perdigons", ""], ["Hot Spots", ""], ["Sweet Peas", ""], ["Birds Nest", ""]]], ["Dries", [["Small BWO", ""], ["Parachute Adams", ""], ["PMD", ""], ["Crippled caddis", ""]]]], "notes": [], "tackle": "Dead egg plus two bugs: small perdigons, Hot Spots, Sweet Peas, Birds Nest. Dries: small BWO, Parachute Adams, PMD, crippled caddis", "links": [["Fly Fishing Specialties", "https://flyfishingspecialties.com/lower-yuba-river-report-12-8-26/"]], "pin": "Guessed", "map": ["Parks Bar", "https://maps.apple.com/?q=Parks+Bar+Yuba+River&ll=39.2192,-121.2963"], "ll": [39.2192, -121.2963]}], "posts": [], "group": "well", "rate": "Fishing well", "place": "Parks Bar area", "date": "Dec 8", "line": "Good fishing with multiple doubles and some dry fly action.", "flow": "About 850 cfs"}, {"id": "pit", "name": "Pit River", "short": "Pit", "shop": [{"title": "Pit River, Pit 3 and Pit 5 (Big Bend)", "place": "Pit 3 and Pit 5 (Big Bend)", "text": "Rated good. Midges and BWOs. Flows can rise without notice, so leave when the river comes up. Euro rod and wading staff advised.", "date": "Dec 12", "flies": [["", [["Perdigons", ""], ["Hotspots", ""], ["Pat’s Brown Rubberleg", "#6-8"], ["Flashback Pheasant Tail", "#14-16"], ["Zebra Midge", "#18"], ["Crayfish patterns", ""], ["Zack’s Swimming Leech", "#8"]]]], "notes": [], "tackle": "Perdigons, Hotspots, Pat’s Brown Rubberleg #6-8, Flashback Pheasant Tail #14-16, Zebra Midge #18, crayfish patterns, Zack’s Swimming Leech #8", "links": [["The Fly Shop", "https://www.flyfishingreports.com/fish_reports/247989/the-pit-remains-in-good-shape.php"]], "pin": "Guessed", "map": ["Big Bend", "https://maps.apple.com/?q=Big+Bend+Pit+River&ll=41.0168,-121.9097"], "ll": [41.0168, -121.9097]}], "posts": [], "group": "well", "rate": "Fishing well", "place": "Pit 3 and Pit 5 (Big Bend)", "date": "Dec 12", "line": "Midges and BWOs. Flows can rise without notice, so leave when the river comes up.", "flow": ""}, {"id": "salmon", "name": "Sacramento salmon", "short": "Sac salmon", "shop": [{"title": "Sacramento River salmon, Cottonwood to Red Bluff", "place": "Cottonwood to Red Bluff", "text": "Late-fall king salmon. Three guides reported fresh fish: bright kings between Cottonwood and Red Bluff on Dec 1, fish showing from Redding down to Red Bluff on Dec 15, and great fishing at Red Bluff on Dec 19. Salmon season from the Deschutes Road bridge to Woodson Bridge ends Dec 31; the limit is 2 a day, 4 in possession. Check CDFW rules before you go, and expect high, colored water after the storm.", "date": "Dec 1 to 19", "flies": [], "notes": [], "tackle": "Salmon tackle not in reports", "links": [["Northern California Guide Service", "https://fishingbooker.com/reports/view/135372"], ["Justin Thompson", "https://www.norcalfishreports.com/fish_reports/247958/sacramento-river-kings!!.php"], ["Fryesfishing", "https://fishingbooker.com/reports/view/134541"]], "pin": "Guessed", "map": ["Bend Bridge Park", "https://maps.apple.com/?q=Bend+Bridge+Park+Red+Bluff&ll=40.2631,-122.2230"], "ll": [40.2631, -122.223]}], "posts": [], "group": "well", "rate": "Fishing well", "place": "Cottonwood to Red Bluff", "date": "Dec 1 to 19", "line": "Late-fall king salmon. Three guides reported fresh fish: bright kings between Cottonwood and Red Bluff on Dec 1, fish…", "flow": ""}, {"id": "trinity", "name": "Trinity River", "short": "Trinity", "shop": [{"title": "Trinity River, Lewiston to Pigeon Point", "place": "Lewiston to Pigeon Point", "text": "About 300 cfs, low and clear. Bites sparse and fish not aggressive; they hold in the heads of runs, slow water and back eddies, with a decent number around Junction City. Grabs pick up after lunch as the day warms. The weekend storm should bring fresh fish along with higher, colored water.", "date": "Dec 12 to 21", "flies": [["", [["TB Golden Stone", ""], ["Pat’s Rubberlegs", ""], ["Jigged Pheasant Tail", ""], ["Frenchie", ""], ["Olive Hot Spot", "#16"], ["Eggs", ""]]], ["Swing", [["Ho-bo Spey", ""], ["Beaded Assassin", ""], ["Brett’s Klamath Skater", ""]]]], "notes": ["Smaller flies have worked better, and a midge hatch produced bites"], "tackle": "TB Golden Stone, Pat’s Rubberlegs, jigged Pheasant Tail, Frenchie, #16 Olive Hot Spot, eggs. Swing: Ho-bo Spey, Beaded Assassin, Brett’s Klamath Skater. Smaller flies have worked better, and a midge hatch produced bites", "links": [["Taco Fly Co", "https://tacoflyco.com/news/trinity-river-winter-steelhead-fishing-report-december-6-18/"], ["The Fly Shop", "https://www.flyfishingreports.com/fish_reports/247990/the-river-is-currently-running-low-and-clear.php"], ["Confluence", "https://www.confluenceoutfitters.com/confluence-fishing-report.aspx"]], "pin": "Named", "map": ["Junction City", "https://maps.apple.com/?q=Junction+City+Trinity+River&ll=40.7307,-123.0567"], "ll": [40.7307, -123.0567]}], "posts": [{"title": "Trinity River near Lewiston", "place": "Near Lewiston", "text": "Several big steelhead landed on guided floats, on mornings as cold as 27 °F. The guide’s Dec 24 post shows the river forecast to jump with the weekend storm.", "date": "Dec 19 to 24", "flies": [], "notes": [], "tackle": "Indicator nymph rigs, 9'6\" 6 wt, line sized down to 6 lb fluorocarbon", "links": [["@cellarrat", "https://www.instagram.com/cellarrat/p/DhMgQGjFmfB/"], ["@tacoflyco", "https://www.instagram.com/tacoflyco/p/DhQNTWXB78E/"], ["@tacoflyco Dec 24", "https://www.instagram.com/tacoflyco/reel/DhWNMzluECq/"]], "pin": "Guessed", "map": ["Lewiston", "https://maps.apple.com/?q=Old+Lewiston+Bridge&ll=40.7096,-122.8053"], "ll": [40.7096, -122.8053]}, {"title": "Trinity River (photos) and Lower Sac float", "place": "(photos) and Lower Sac float", "text": "Two-day float on both rivers. Three bright steelhead from cobble riffles and a wide glide on the Trinity.", "date": "Dec 14", "flies": [], "notes": [], "tackle": "", "links": [["@tacoflyco", "https://www.instagram.com/tacoflyco/p/Dg7v2EuJTQf/"]], "pin": "Guessed", "map": ["Junction City", "https://maps.apple.com/?q=Junction+City+Trinity+River&ll=40.7307,-123.0567"], "ll": [40.7307, -123.0567]}, {"title": "Trinity River", "place": "", "text": "Guided drift boat trip for steelhead in low, clear, cold water on a calm bend with a gravel bar and downed wood.", "date": "Dec 9", "flies": [], "notes": [], "tackle": "Fly rods, indicator rigs", "links": [["NorCal Fishing Guides on YouTube", "https://www.youtube.com/watch?v=-_-SQrj3z4o"]], "pin": "Guessed", "map": ["Junction City", "https://maps.apple.com/?q=Junction+City+Trinity+River&ll=40.7307,-123.0567"], "ll": [40.7307, -123.0567]}, {"title": "Trinity River", "place": "", "text": "Client landed a bright buck steelhead and several more fish after losing a big hen.", "date": "Dec 8", "flies": [], "notes": [], "tackle": "Redington gear", "links": [["@tacoflyco", "https://www.instagram.com/tacoflyco/p/DgsNGgZFFMj/"]], "pin": "Guessed", "map": ["Junction City", "https://maps.apple.com/?q=Junction+City+Trinity+River&ll=40.7307,-123.0567"], "ll": [40.7307, -123.0567]}, {"title": "Trinity River", "place": "", "text": "A 30-inch buck steelhead on the swing from a drift boat. Low, clear water.", "date": "Dec 3", "flies": [], "notes": [], "tackle": "Redington Hydrogen 4 wt trout Spey rod, swung fly", "links": [["@confluenceoutfitters on TikTok", "https://www.tiktok.com/@confluenceoutfitters/video/7714890912270273805"]], "pin": "Guessed", "map": ["Junction City", "https://maps.apple.com/?q=Junction+City+Trinity+River&ll=40.7307,-123.0567"], "ll": [40.7307, -123.0567]}], "group": "fair", "rate": "Tough", "place": "Lewiston to Pigeon Point", "date": "Dec 12 to 21", "line": "Bites sparse and fish not aggressive; they hold in the heads of runs, slow water and back eddies, with a decent number…", "flow": "About 300 cfs"}, {"id": "upper-sac", "name": "Upper Sacramento", "short": "Upper Sac", "shop": [{"title": "Upper Sacramento, Dunsmuir area", "place": "Dunsmuir area", "text": "Rated fair. Water in the low 40s °F, so fish the warm midday hours.", "date": "Dec 12", "flies": [["", [["BP Weiss", ""], ["Olive Hotspot", ""], ["Olive S&M", "#18"], ["Black Zebra Midge", "#18-20"], ["Rubberlegs", ""], ["Adams and BWO dries", "#18-20"]]]], "notes": [], "tackle": "BP Weiss, Olive Hotspot, olive #18 S&M, black #18-20 Zebra Midge, Rubberlegs; #18-20 Adams and BWO dries", "links": [["The Fly Shop", "https://www.flyfishingreports.com/fish_reports/247991/the-water-temps-have-dropped-into-the-low-40s-and-fishing-has-slowed-down.php"]], "pin": "Guessed", "map": ["Dunsmuir", "https://maps.apple.com/?q=Dunsmuir+Upper+Sacramento+River&ll=41.2083,-122.2717"], "ll": [41.2083, -122.2717]}], "posts": [], "group": "fair", "rate": "Fair", "place": "Dunsmuir area", "date": "Dec 12", "line": "Water in the low 40s °F, so fish the warm midday hours.", "flow": "Low 40s °F"}, {"id": "mokelumne", "name": "Mokelumne River", "short": "Mokelumne", "shop": [], "posts": [{"title": "Pool below Tiger Creek Afterbay Dam, North Fork Mokelumne near Pioneer", "place": "Pool below Tiger Creek Afterbay Dam near Pioneer", "text": "Low, clear water with the dam releasing, overcast with rain on the way. One nice wild brown trout landed. Access is partly closed by construction and drops about 100 feet down a steep bank. This is the southeast edge of the area.", "date": "Dec 27", "flies": [], "notes": [], "tackle": "Fly rod and small lures (Kastmaster)", "links": [["Searching for Wild Brown Trout on YouTube", "https://www.youtube.com/watch?v=15QYJ_cC_uc"]], "pin": "Named", "map": ["Tiger Creek Afterbay", "https://maps.apple.com/?q=Tiger+Creek+Afterbay+Dam&ll=38.4408,-120.5050"], "ll": [38.4408, -120.505]}], "group": "recent", "rate": "Social post", "place": "Pool below Tiger Creek Afterbay Dam near Pioneer", "date": "Dec 27", "line": "Low, clear water with the dam releasing, overcast with rain on the way.", "flow": ""}, {"id": "folsom", "name": "Folsom Lake", "short": "Folsom Lake", "shop": [], "posts": [{"title": "Folsom Lake, rocky shoreline; the exact bank isn’t shown", "place": "Rocky shoreline; the exact bank isn’t shown", "text": "Landlocked king salmon caught from shore.", "date": "Dec 23", "flies": [], "notes": [], "tackle": "Trout Candy spoons, barbless hooks", "links": [["@clicliorwuttt on TikTok", "https://www.tiktok.com/@clicliorwuttt/video/7722639870564355341"]], "pin": "Guessed", "map": ["Folsom Lake", "https://maps.apple.com/?q=Folsom+Point&ll=38.6960,-121.1480"], "ll": [38.696, -121.148]}], "group": "recent", "rate": "Social post", "place": "Rocky shoreline; the exact bank isn’t shown", "date": "Dec 23", "line": "Landlocked king salmon caught from shore.", "flow": ""}, {"id": "rubicon", "name": "Rubicon arm", "short": "Rubicon", "shop": [], "posts": [{"title": "Rubicon arm, below Ralston Afterbay (Oxbow) dam", "place": "Below Ralston Afterbay (Oxbow) dam", "text": "Foggy, cold day with burned forest on the slopes. Rainbows landed below a tall concrete dam; a brown of about 30 inches was lost.", "date": "Dec 13", "flies": [], "notes": [], "tackle": "Spinning rod, small pink trout minnow plug", "links": [["@m.m_fishing on TikTok", "https://www.tiktok.com/@m.m_fishing/video/7718633665923714318"]], "pin": "Guessed", "map": ["Ralston Afterbay Dam", "https://maps.apple.com/?q=Ralston+Afterbay+Dam&ll=39.0020,-120.7440"], "ll": [39.002, -120.744]}], "group": "recent", "rate": "Social post", "place": "Below Ralston Afterbay (Oxbow) dam", "date": "Dec 13", "line": "Foggy, cold day with burned forest on the slopes.", "flow": ""}, {"id": "barge", "name": "Barge Canal", "short": "Barge Canal", "shop": [], "posts": [{"title": "Barge Canal Recreation Access, West Sacramento, on the bank trail to the right", "place": "West Sacramento, on the bank trail to the right", "text": "Salmon seen in the canal; a small striper landed. Check CDFW rules before targeting salmon here, since the nearby Sacramento River closed to salmon after Dec 16.", "date": "Dec 12", "flies": [], "notes": [], "tackle": "Bank gear; lure not shown", "links": [["@nutty4nature on TikTok", "https://www.tiktok.com/@nutty4nature/video/7718311268272196895"]], "pin": "Named", "map": ["Barge Canal Access", "https://maps.apple.com/?q=Barge+Canal+Recreation+Access&ll=38.5615,-121.5318"], "ll": [38.5615, -121.5318]}], "group": "recent", "rate": "Social post", "place": "West Sacramento, on the bank trail to the right", "date": "Dec 12", "line": "Salmon seen in the canal; a small striper landed.", "flow": ""}, {"id": "eel", "name": "Main Eel", "short": "Eel", "shop": [{"title": "Main Eel near Scotia, Humboldt", "place": "Near Scotia, Humboldt", "text": "2,300 cfs and fishable on Dec 24, but forecast to blow out: about 25,000 cfs Sunday and 85,000 cfs Tuesday. Needs about two weeks of dry weather to fish again. The main Eel from the South Fork up to Cape Horn Dam stays closed until Jan 1.", "date": "Dec 24", "flies": [], "notes": [], "tackle": "", "links": [["Fishing the North Coast", "https://fishingthenorthcoast.com/2026/12/24/smith-river-offers-the-best-bet-for-holiday-steelhead/"]], "pin": "Guessed", "map": ["Scotia", "https://maps.apple.com/?q=Eel+River+Scotia&ll=40.4874,-124.1003"], "ll": [40.4874, -124.1003]}], "posts": [], "group": "wait", "rate": "Blowing out", "place": "Near Scotia, Humboldt", "date": "Dec 24", "line": "2,300 cfs and fishable on Dec 24, but forecast to blow out: about 25,000 cfs Sunday and 85,000 cfs Tuesday.", "flow": "2,300 cfs"}, {"id": "american", "name": "American River", "short": "American", "shop": [{"title": "American River, Upper Sunrise to Sailor Bar", "place": "Upper Sunrise to Sailor Bar", "text": "1,220 cfs, 52-53 °F. Guide is gearing up for the Jan 1 steelhead opener; best swing water that week is Upper Sunrise down to Sailor Bar, in the tailouts.", "date": "Dec 9", "flies": [["", [["8-10mm eggs", ""], ["Psycho Prince", ""], ["Copper John", ""], ["Flesh flies", ""], ["Intruders", ""], ["Blue and black Hoh Bo Spey in clear water", ""]]]], "notes": ["7-8 wt switch rod, 2X or heavier"], "tackle": "8-10mm eggs, Psycho Prince, Copper John, flesh flies, intruders, blue and black Hoh Bo Spey in clear water. 7-8 wt switch rod, 2X or heavier", "links": [["Fly Fishing Specialties", "https://flyfishingspecialties.com/american-river-report-12-9-26/"]], "pin": "Named", "map": ["Sailor Bar", "https://maps.apple.com/?q=Sailor+Bar+American+River&ll=38.6371,-121.2364"], "ll": [38.6371, -121.2364]}], "posts": [], "group": "wait", "rate": "Opens Jan 1", "place": "Upper Sunrise to Sailor Bar", "date": "Dec 9", "line": "Guide is gearing up for the Jan 1 steelhead opener; best swing water that week is Upper Sunrise down to Sailor Bar, in the tailouts.", "flow": "1,220 cfs"}, {"id": "sacramento", "name": "Sacramento River", "short": "Sacramento", "shop": [], "posts": [{"title": "Sacramento River off Riverbank Marina, Garden Highway, Sacramento, just above the American River mouth", "place": "Off Riverbank Marina, Garden Highway, Sacramento, just above the American River mouth", "text": "King salmon caught by boat. Salmon season on this stretch closed after Dec 16, so treat it as a spot for next season.", "date": "Dec 12", "flies": [], "notes": [], "tackle": "Salmon gear from a boat", "links": [["Outdoors with Leo on YouTube", "https://www.youtube.com/watch?v=a1vRzbVSz-w"]], "pin": "Named", "map": ["Riverbank Marina", "https://maps.apple.com/?q=Riverbank+Marina+Sacramento&ll=38.6030,-121.5170"], "ll": [38.603, -121.517]}], "group": "wait", "rate": "Season closed", "place": "Off Riverbank Marina, Garden Highway, Sacramento, just above the American River mouth", "date": "Dec 12", "line": "King salmon caught by boat. Salmon season on this stretch closed after Dec 16, so treat it as a spot for next season.", "flow": ""}, {"id": "mccloud", "name": "Lower McCloud", "short": "McCloud", "shop": [{"title": "Lower McCloud", "place": "", "text": "200 cfs release, very clear. Browns spawning, BWOs and caddis hatching. Older report.", "date": "Nov 17", "flies": [["", [["October Caddis dry", ""], ["Rubberlegs", ""], ["Tungsten October Pupa", ""], ["Olive Hotspot", ""], ["Duracell", ""], ["Sweet Pea", ""], ["Copper John", ""]]]], "notes": [], "tackle": "October Caddis dry, Rubberlegs, Tungsten October Pupa, Olive Hotspot, Duracell, Sweet Pea, Copper John", "links": [["The Fly Shop", "https://www.theflyshop.com/streamreport.html"]], "pin": "Guessed", "map": ["Ah-Di-Na", "https://maps.apple.com/?q=Ah-Di-Na+McCloud+River&ll=41.1150,-122.1000"], "ll": [41.115, -122.1]}], "posts": [], "group": "old", "rate": "Older report", "place": "", "date": "Nov 17", "line": "Browns spawning, BWOs and caddis hatching.", "flow": "200 cfs"}, {"id": "feather", "name": "Feather River", "short": "Feather", "shop": [{"title": "Feather River low flow section, Oroville", "place": "Low flow section, Oroville", "text": "Steelheading sluggish; guides waiting on rain. Older report.", "date": "Nov 15", "flies": [], "notes": [], "tackle": "", "links": [["Confluence Outfitters", "https://www.confluenceoutfitters.com/confluence-fishing-report.aspx"]], "pin": "Guessed", "map": ["Bedrock Park", "https://maps.apple.com/?q=Bedrock+Park+Oroville&ll=39.5166,-121.5605"], "ll": [39.5166, -121.5605]}], "posts": [], "group": "old", "rate": "Older report", "place": "Low flow section, Oroville", "date": "Nov 15", "line": "Steelheading sluggish; guides waiting on rain.", "flow": ""}, {"id": "hat", "name": "Hat Creek", "short": "Hat Creek", "shop": [{"title": "Hat Creek, Powerhouse riffle", "place": "Powerhouse riffle", "text": "Good Baetis hatches and small black stoneflies. Browns spawning in the Powerhouse riffle, so watch for redds. Older report.", "date": "Nov 11", "flies": [["", [["Dry-dropper rigs", ""], ["Weiss BP", ""], ["Firefly", ""], ["Olive Hotspot", ""], ["Sweet Pea", ""], ["Zebra Midge", ""], ["Adams and Baetis dries", "#18-22"]]]], "notes": [], "tackle": "Dry-dropper rigs, Weiss BP, Firefly, Olive Hotspot, Sweet Pea, Zebra Midge, #18-22 Adams and Baetis dries", "links": [["The Fly Shop", "https://www.theflyshop.com/streamreport.html"]], "pin": "Named", "map": ["Powerhouse 2", "https://maps.apple.com/?q=Hat+Creek+Powerhouse+2&ll=40.9372,-121.5503"], "ll": [40.9372, -121.5503]}], "posts": [], "group": "old", "rate": "Older report", "place": "Powerhouse riffle", "date": "Nov 11", "line": "Good Baetis hatches and small black stoneflies.", "flow": ""}];
+const GROUPS = [["well", "Fishing well"], ["fair", "Fair to tough"], ["recent", "Other recent reports"], ["wait", "Wait on these"], ["old", "Older reports"]];
 
 (function(){
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const COLORS = ["#1f6f6b", "#e07a1f", "#7b4fd1", "#c2384f"];
-  let map;
-  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const small = window.matchMedia('(max-width: 760px)').matches;
-  const cut = (t, n) => t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t;
-  function entry(s, full){
-    const c = COLORS[s.group % COLORS.length];
-    return '<div class="tip-entry"><span class="grp" style="background:'+c+'">'+esc(GROUPS[s.group])+'</span><h4>'+esc(s.title)+'</h4><dl>'+
-      s.fields.map(f => '<dt>'+esc(f[0])+'</dt><dd>'+esc(full ? f[1] : cut(f[1], 170))+'</dd>').join('')+'</dl></div>';
+  const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const link = (u, t, c) => '<a href="' + esc(u) + '" target="_blank" rel="noopener"' + (c ? ' class="' + c + '"' : '') + '>' + esc(t) + '</a>';
+  const byId = Object.fromEntries(RIVERS.map(r => [r.id, r]));
+  const app = $('.app'), panel = $('.panel'), card = $('.card'), tip = $('.tip'), box = $('.mapbox');
+  const narrow = matchMedia('(max-width: 859px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  const mainRow = r => r.shop[0] || r.posts[0];
+  let listScroll = 0, held = null, mapApi = null;
+
+  /* ---- list and report panel ---- */
+  function mark(id){ all('.pin').forEach(p => p.classList.toggle('hot', !!id && p.dataset.id === id)); }
+  function view(s){
+    app.dataset.show = s;
+    all('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === s));
+    card.hidden = true;
+  }
+  function showList(){
+    held = null; mark(null); card.hidden = true;
+    panel.innerHTML = $('#intro').innerHTML + GROUPS.map(([g, t]) => {
+      const rs = RIVERS.filter(r => r.group === g);
+      return rs.length ? '<h2>' + esc(t) + '</h2><ul class="list">' + rs.map(r => {
+        const label = g === 'fair' || g === 'wait' ? r.rate : r.flow ? r.date : '';
+        return '<li><button type="button" data-go="' + r.id + '" class="g-' + g + '"><span><strong>' + esc(r.name) + '</strong><small>' + esc(r.line) + '</small></span><span class="fl">' + esc(r.flow || r.date) + (label ? '<small>' + esc(label) + '</small>' : '') + '</span></button></li>';
+      }).join('') + '</ul>' : '';
+    }).join('') + $('#notes').innerHTML;
+    panel.scrollTop = listScroll;
+    if (mapApi) mapApi.fitAll();
+  }
+  const pinNote = p => p === 'Named' ? 'Spot named or confirmed in the report' : 'Best guess at public access';
+  function flies(row){
+    if (!row.flies.length && !row.notes.length) return '<p class="sub">' + esc(row.tackle || 'No flies named in the report.') + '</p>';
+    return row.flies.map(([label, items]) => (label ? '<h4>' + esc(label) + '</h4>' : '') + '<ul class="flies">' +
+      items.map(([n, s]) => '<li><span>' + esc(n) + '</span>' + (s ? '<b>' + esc(s) + '</b>' : '') + '</li>').join('') + '</ul>').join('') +
+      row.notes.map(n => '<p class="sub">' + esc(n) + '</p>').join('');
+  }
+  function showRiver(id){
+    const r = byId[id], m = mainRow(r);
+    if (panel.querySelector('.list')) listScroll = panel.scrollTop;
+    held = id; mark(id); card.hidden = true;
+    panel.innerHTML = '<button type="button" class="back" data-back><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>All rivers</button>' +
+      '<h2 class="big" tabindex="-1">' + esc(r.name) + '</h2><p class="meta">' + esc(r.place) + '</p><dl><div><dt>Fishing</dt><dd>' + esc(r.rate) + '</dd></div>' +
+      (r.flow ? '<div><dt>' + (/°F/.test(r.flow) ? 'Water' : 'Flow') + '</dt><dd>' + esc(r.flow) + '</dd></div>' : '') +
+      '<div><dt>' + (r.shop.length ? 'Report' : 'Post') + '</dt><dd>' + esc(r.date) + '</dd></div></dl>' +
+      (m.map ? link(m.map[1], 'Open ' + m.map[0] + ' in Apple Maps', 'btn') + '<p class="sub">' + pinNote(m.pin) + '</p>' : '') +
+      r.shop.map(s => '<h3>Conditions' + (r.shop.length > 1 ? ', ' + esc(s.date) : '') + '</h3><p>' + esc(s.text) + '</p><p class="sub">From ' + s.links.map(l => link(l[1], l[0])).join(', ') + '</p><h3>Flies and tackle</h3>' + flies(s)).join('') +
+      (r.posts.length ? '<h3>Seen on social</h3><ul class="posts">' + r.posts.map(p => '<li><strong>' + esc(p.title) + '</strong><p>' + esc(p.text) + '</p>' + (p.tackle ? '<p class="sub">' + esc(p.tackle) + '</p>' : '') +
+        '<p class="sub">' + esc(p.date) + ', ' + p.links.map(l => link(l[1], l[0])).join(', ') + (p.map ? '. ' + link(p.map[1], p.map[0]) + ' in Apple Maps (' + esc(p.pin.toLowerCase()) + ' pin)' : '') + '</p></li>').join('') + '</ul>' : '');
+    panel.scrollTop = 0;
+    if (narrow.matches) { view('list'); scrollTo(0, 0); }
+    if (mapApi) mapApi.focus(r);
+  }
+  // Each river has its own address (#trinity), so the back button and shared links work.
+  function route(){
+    const id = location.hash.slice(1);
+    if (Object.hasOwn(byId, id)) showRiver(id); else showList();
+  }
+  function go(id){ if (location.hash === '#' + id) route(); else location.hash = id; }
+  function clearHash(){ if (location.hash) history.pushState(null, '', location.pathname + location.search); showList(); }
+
+  document.addEventListener('click', e => {
+    const g = e.target.closest('[data-go]'), v = e.target.closest('[data-view]');
+    if (g) { go(g.dataset.go); const h = panel.querySelector('.big'); if (h) h.focus({preventScroll: true}); }
+    else if (e.target.closest('[data-back]')) { const id = held; clearHash(); const b = panel.querySelector('[data-go="' + id + '"]'); if (b) b.focus({preventScroll: narrow.matches ? false : true}); }
+    else if (e.target.closest('[data-x]')) { card.hidden = true; mark(null); }
+    else if (v) { if (held) clearHash(); view(v.dataset.view); }
+  });
+  panel.addEventListener('pointerover', e => { const g = e.target.closest('[data-go]'); if (g && e.pointerType === 'mouse') mark(g.dataset.go); });
+  panel.addEventListener('pointerleave', () => mark(held));
+  addEventListener('hashchange', route);
+  addEventListener('popstate', route);
+
+  /* ---- map ---- */
+  const cut = (t, n) => t.length > n ? t.slice(0, n).replace(/[\s,;]+\S*$/, '') + '…' : t;
+  function openCard(r){
+    const m = mainRow(r); mark(r.id); card.hidden = false;
+    card.innerHTML = '<button type="button" class="x" aria-label="Close" data-x><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button><strong>' + esc(r.name) + '</strong><p class="meta">' + esc([r.rate, r.date, r.flow].filter(Boolean).join(', ')) + '</p><p>' + esc(r.line) + '</p><div class="acts"><button type="button" class="btn" data-go="' + r.id + '">Full report</button>' + (m.map ? link(m.map[1], 'Apple Maps') : '') + '</div>';
   }
   function initMap(){
-    if (map) { map.invalidateSize(); return; }
-    map = L.map('map', {scrollWheelZoom: !small, tap: true});
+    if (!window.L) { $('#map').innerHTML = '<p class="nomap">The map could not load. Every report still has an Apple Maps link in the list.</p>'; $('.key').hidden = true; return; }
+    const map = L.map('map', {zoomControl: false, zoomAnimation: !still.matches, zoomSnap: .25, minZoom: 5});
+    map.setView([39.9, -122.2], 7); // Markers need a view; the real one is set once the map has a size.
+    L.control.zoom({position: 'topleft'}).addTo(map);
     // Several basemaps from different providers, so one blocked or failing
     // tile server never leaves the map blank.
     const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+    const esri = n => 'https://server.arcgisonline.com/ArcGIS/rest/services/' + n + '/MapServer/tile/{z}/{y}/{x}';
     const bases = [
-      ['Topo', L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-        {maxZoom: 19, attribution: 'Tiles &copy; Esri'})],
-      ['Streets', L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-        {maxZoom: 19, subdomains: 'abcd', attribution: OSM + ' &copy; <a href="https://carto.com/attributions">CARTO</a>'})],
-      ['Satellite', L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        {maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'})],
-      ['OpenStreetMap', L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-        {maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin', attribution: OSM})]
+      ['Topo', L.tileLayer(esri('World_Topo_Map'), {maxZoom: 19, attribution: 'Tiles &copy; Esri'})],
+      ['Streets', L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {maxZoom: 19, subdomains: 'abcd', attribution: OSM + ' &copy; <a href="https://carto.com/attributions">CARTO</a>'})],
+      ['Satellite', L.tileLayer(esri('World_Imagery'), {maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'})],
+      ['OpenStreetMap', L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin', attribution: OSM})]
     ];
     let current = 0;
     const loads = bases.map(() => 0), errors = bases.map(() => 0);
@@ -427,35 +533,85 @@ const GROUPS = ["Shop and guide reports", "From Instagram, TikTok and YouTube"];
         bases[current][1].addTo(map);
       });
     });
-    bases[0][1].addTo(map);
     map.on('baselayerchange', e => { current = bases.findIndex(b => b[1] === e.layer); });
-    L.control.layers(Object.fromEntries(bases), null, {position: 'topright', collapsed: true}).addTo(map);
-    const byPos = new Map();
-    SPOTS.forEach(s => { const k = s.lat.toFixed(4)+','+s.lng.toFixed(4); if(!byPos.has(k)) byPos.set(k, []); byPos.get(k).push(s); });
-    const bounds = [];
-    byPos.forEach(list => {
-      const s = list[0];
-      const m = L.circleMarker([s.lat, s.lng], {radius: list.length > 1 ? 10 : 8, color: '#fff', weight: 2,
-        fillColor: COLORS[s.group % COLORS.length], fillOpacity: .95}).addTo(map);
-      const html = list.map(e => entry(e, false)).join('');
-      const fullHtml = list.map(e => entry(e, true)).join('');
-      if (canHover) m.bindTooltip(html + '<p style="margin:.4rem 0 0;color:#5d6b6b">Click the pin for full details.</p>', {className: 'fish-tip', direction: 'auto', sticky: false, opacity: 1});
-      m.bindPopup(fullHtml + '<p style="margin:.5rem 0 0"><a href="'+esc(s.url)+'" target="_blank" rel="noopener">Open in Apple Maps</a></p>',
-        {maxWidth: Math.min(340, window.innerWidth - 60), maxHeight: Math.min(420, Math.round(window.innerHeight * 0.55)), autoPanPadding: [20, 70]});
-      m.on('click', () => m.closeTooltip());
-      bounds.push([s.lat, s.lng]);
+
+    // One pin per river at each distinct place. The river's main pin carries its name.
+    const spots = new Map();
+    RIVERS.forEach(r => [...r.shop, ...r.posts].forEach(row => {
+      if (!row.ll) return;
+      const k = r.id + row.ll.map(n => n.toFixed(4));
+      if (!spots.has(k)) spots.set(k, {r, ll: row.ll, rows: [], main: row === mainRow(r)});
+      spots.get(k).rows.push(row);
+    }));
+    const hide = () => { tip.hidden = true; mark(held); };
+    const pins = [...spots.values()].map(s => {
+      const m = L.marker(s.ll, {alt: s.r.name + ', ' + s.r.rate, riseOnHover: true, zIndexOffset: (s.main ? 500 : 0) + (s.r.group === 'well' ? 200 : 0),
+        icon: L.divIcon({className: 'pin nolab g-' + s.r.group, iconSize: [36, 36], html: '<i></i>' + (s.main ? '<span>' + esc(s.r.short) + '</span>' : '')})}).addTo(map);
+      const el = m.getElement();
+      el.dataset.id = s.r.id;
+      el.setAttribute('aria-label', s.r.name + ', ' + s.r.rate);
+      const show = () => {
+        mark(s.r.id);
+        const row = s.rows[0], fl = row.flies.flatMap(f => f[1].map(i => i.join(' ').trim())).join(', ') || row.tackle;
+        tip.innerHTML = '<strong>' + esc(s.r.name) + '</strong><span>' + esc([s.r.rate, row.date, row === mainRow(s.r) ? s.r.flow : ''].filter(Boolean).join(', ')) + '</span><p>' + esc(cut(row.text, 170)) + '</p>' + (fl ? '<p><b>Flies and tackle</b> ' + esc(cut(fl, 110)) + '</p>' : '') + (s.rows.length > 1 ? '<p>+ ' + (s.rows.length - 1) + ' more here</p>' : '');
+        tip.hidden = false;
+        const b = box.getBoundingClientRect(), p = el.getBoundingClientRect(), y = p.top - b.top;
+        tip.style.left = Math.max(8, Math.min(b.width - tip.offsetWidth - 8, p.left + p.width / 2 - b.left - tip.offsetWidth / 2)) + 'px';
+        tip.style.top = (y - tip.offsetHeight - 4 > 8 ? y - tip.offsetHeight - 4 : y + p.height + 4) + 'px';
+      };
+      el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(); });
+      el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+      el.addEventListener('focus', () => { if (el.matches(':focus-visible')) show(); });
+      el.addEventListener('blur', () => { tip.hidden = true; if (card.hidden) mark(held); });
+      m.on('click', () => { tip.hidden = true; if (narrow.matches) openCard(s.r); else go(s.r.id); });
+      return {s, el};
     });
-    map.fitBounds(bounds, {padding: small ? [24, 24] : [60, 60]});
+    // Show a name only where it covers no pin or other name; try the right side, then the left.
+    function labels(){
+      const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      const frame = box.getBoundingClientRect(), dots = pins.map(p => p.el.querySelector('i').getBoundingClientRect()), used = [];
+      const rank = GROUPS.map(g => g[0]);
+      pins.map((p, i) => ({...p, i})).filter(p => p.s.main).sort((a, b) => rank.indexOf(a.s.r.group) - rank.indexOf(b.s.r.group)).forEach(({el, i}) => {
+        const ok = ['', 'left'].some(side => {
+          el.classList.remove('nolab'); el.classList.toggle('left', side === 'left');
+          const r = el.querySelector('span').getBoundingClientRect();
+          if (r.left < frame.left || r.right > frame.right || dots.some((d, j) => j !== i && hit(r, d)) || used.some(u => hit(r, u))) return false;
+          used.push(r); return true;
+        });
+        if (!ok) { el.classList.add('nolab'); el.classList.remove('left'); }
+      });
+    }
+    map.on('zoomend moveend', labels);
+    map.on('movestart', () => { tip.hidden = true; });
+    map.on('click', () => { card.hidden = true; mark(held); });
+
+    const everything = L.latLngBounds([...spots.values()].map(s => s.ll));
+    let ready = false;
+    const move = {animate: !still.matches};
+    mapApi = {
+      fitAll(){ if (ready) map.fitBounds(everything, {paddingTopLeft: [40, 40], paddingBottomRight: [70, 40], ...move}); },
+      focus(r){
+        const pts = [...r.shop, ...r.posts].filter(x => x.ll).map(x => x.ll);
+        if (ready && pts.length) map.fitBounds(L.latLngBounds(pts), {padding: [90, 90], maxZoom: 11, ...move});
+      }
+    };
+    // The map can start out hidden on a phone, so wait until it has a size.
+    new ResizeObserver(() => {
+      if (!box.clientWidth) return;
+      map.invalidateSize();
+      if (!ready) {
+        ready = true;
+        map.fitBounds(everything, {paddingTopLeft: [40, 40], paddingBottomRight: [70, 40], animate: false});
+        bases[0][1].addTo(map);
+        L.control.layers(Object.fromEntries(bases), null, {position: 'topright', collapsed: true}).addTo(map);
+        if (held) mapApi.focus(byId[held]);
+        if (document.fonts) document.fonts.ready.then(labels);
+      } else labels();
+    }).observe(box);
   }
-  function show(view){
-    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
-    document.getElementById('listview').hidden = view !== 'list';
-    document.getElementById('mapview').hidden = view !== 'map';
-    if (view === 'map') initMap();
-    history.replaceState(null, '', view === 'map' ? '#map' : location.pathname + location.search);
-  }
-  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
-  if (location.hash === '#map') show('map');
+
+  initMap();
+  route();
 })();
 
 </script>
