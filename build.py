@@ -467,8 +467,10 @@ def rate(e: dict, intro: str, today) -> tuple:
         return "old", "Older report"
     if re.search(r"\bblow(?:n|ing)? out\b", text):
         return "wait", "Blowing out"
-    if re.search(r"season\b[^.]{0,40}\bclosed\b", text):
+    if re.search(r"season\b[^.]{0,80}\bclosed\b", text):
         return "wait", "Season closed"
+    if re.search(r"\bwon[’']t fish\b", text):
+        return "wait", "High water"
     m = re.search(r"\b(" + "|".join(MONTHS) + r") (\d{1,2}) [\w-]+ opener", text)
     if m and today:
         opens = date(today.year, MONTHS.index(m.group(1)) + 1, int(m.group(2)))
@@ -481,6 +483,8 @@ def rate(e: dict, intro: str, today) -> tuple:
     best = re.search(r"([^.;]*)\b(?:is|are) fishing (?:best|well)\b", intro)
     if best and re.search(r"\b" + re.escape(e["short"]) + r"\b", best.group(1)):
         return "well", "Fishing well"
+    # Sentences about how it fished before a storm don't rate it now.
+    text = " ".join(x for x in re.split(r"(?<=\.)\s+", text) if not re.match(r"Before\b", x))
     if re.search(r"\b(rated fair)\b", text, re.I):
         return "fair", "Fair"
     if re.search(r"\b(sparse|tough|sluggish|slow fishing|rated (?:poor|slow))\b", text, re.I):
